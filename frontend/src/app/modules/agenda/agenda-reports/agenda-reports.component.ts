@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, AnimationCallbackEvent } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { interval, startWith, switchMap, Subscription } from 'rxjs';
 import { COMMONS_MODULES } from '../../../shared';
@@ -50,6 +50,14 @@ public onSolicitarResumoDsa(): void {
     }
   });
 }
+
+  public animateForm(event: AnimationCallbackEvent): void {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    event.target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' });
+  }
 
 private acompanharRelatorio(id: string): void {
   this.pollingSubscription?.unsubscribe();

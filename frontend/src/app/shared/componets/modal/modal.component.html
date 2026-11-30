@@ -1,0 +1,66 @@
+
+<div
+  *ngIf="modal$ | async as modal"
+  class="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+  (click)="onFechar()"
+>
+  <section
+    class="flex flex-col max-w-100 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="'modal-title'"
+    (click)="$event.stopPropagation()"
+  >
+   <div class="mb-8 flex items-center gap-4">
+  <div
+    class="flex size-12 shrink-0 items-center justify-center rounded-2xl text-xl font-bold"
+    [ngClass]="{
+      'bg-green-100 text-green-600': modal.tipo === 'sucesso',
+      ' text-yellow-400': modal.tipo === 'erro',
+      'bg-amber-100 text-amber-600': modal.tipo === 'aviso',
+      'bg-blue-100 text-blue-600': modal.tipo === 'informacao',
+      'bg-purple-100 text-[#6e52b2]': modal.tipo === 'confirmacao'
+    }"
+  >
+    <span *ngIf="modal.tipo === 'sucesso'">✓</span>
+    <svg *ngIf="modal.tipo === 'erro'" viewBox="0 0 15 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.11228 1.12501L14.8599 12.8125C14.922 12.9202 14.9548 13.0423 14.9548 13.1667C14.9548 13.291 14.922 13.4132 14.8599 13.5208C14.7977 13.6285 14.7083 13.7179 14.6006 13.7801C14.4929 13.8423 14.3708 13.875 14.2464 13.875H0.751284C0.626947 13.875 0.504801 13.8423 0.397124 13.7801C0.289446 13.7179 0.20003 13.6285 0.137863 13.5208C0.0756958 13.4132 0.042968 13.291 0.0429688 13.1667C0.0429695 13.0423 0.0756989 12.9202 0.137867 12.8125L6.88545 1.12501C6.94762 1.01734 7.03704 0.927927 7.14472 0.865764C7.25239 0.8036 7.37453 0.770874 7.49887 0.770874C7.6232 0.770874 7.74534 0.8036 7.85302 0.865764C7.96069 0.927927 8.05011 1.01734 8.11228 1.12501ZM6.79053 10.3333V11.75H8.2072V10.3333H6.79053ZM6.79053 5.37501V8.91668H8.2072V5.37501H6.79053Z" fill="currentColor"/></svg>
+    <span *ngIf="modal.tipo === 'aviso'">!</span>
+    <span *ngIf="modal.tipo === 'informacao'">i</span>
+    <span *ngIf="modal.tipo === 'confirmacao'">?</span>
+  </div>
+
+  <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+    {{ modal.mensagem }}
+  </p>
+</div>
+
+    <div class="flex justify-end gap-3">
+      <button
+        *ngIf="modal.tipo === 'confirmacao'"
+        type="button"
+        class="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+        (click)="onFechar()"
+      >
+        {{ modal.textoCancelar || 'Cancelar' }}
+      </button>
+
+      <button
+        *ngIf="modal.tipo === 'confirmacao'"
+        type="button"
+        class="rounded-xl bg-[#6e52b2] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#5b4299]"
+        (click)="onConfirmar()"
+      >
+        {{ modal.textoConfirmar || 'Confirmar' }}
+      </button>
+
+      <button
+        *ngIf="modal.tipo !== 'confirmacao'"
+        type="button"
+        class="rounded-xl bg-[#6e52b2] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#5b4299]"
+        (click)="onFechar()"
+      >
+        OK
+      </button>
+    </div>
+  </section>
+</div>

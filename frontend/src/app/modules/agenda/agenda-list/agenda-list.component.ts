@@ -1,120 +1,85 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, AnimationCallbackEvent } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
+import { TranslateService } from '@ngx-translate/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize, take } from 'rxjs';
+import { AuthService } from '../../../auth/auth.service';
 import { COMMONS_MODULES } from '../../../shared';
-import { ListAgendaComponent } from '../components/agenda-list/list-agenda.component';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Agenda as AgendaLista } from '../components/agenda-list/list-agenda.component';
 import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-  AbstractControl,
-  FormBuilder,
-} from '@angular/forms';
-import { take } from 'rxjs/operators';
-
-interface Agenda {
-  id: number;
-  perfil_id: number;
-  titulo: string;
-  descricao: string | null;
-  data_evento: string;
-  status: string;
-}
-
-interface Resposta {
-  id: number;
-  agenda_id: number;
-  aluno_nome: string;
-  comentario: string | null;
-  arquivo_path: string | null;
-  created_at: string;
-}
+  AnswerAgendaComponent,
+  RespostaAgenda,
+  FormularioRespostaAgenda,
+} from '../components/answer-agenda/answer-agenda.component';
+import { Agenda, ListAgendaComponent } from '../components/agenda-list/list-agenda.component';
+import { ModalService } from '../../../core/services/modal.service';
 
 @Component({
-  imports: [COMMONS_MODULES, ListAgendaComponent, ReactiveFormsModule, TranslatePipe],
+  standalone: true,
+  imports: [COMMONS_MODULES, ListAgendaComponent],
   templateUrl: './agenda-list.component.html',
 })
 export class AgendaListComponent implements OnInit {
   protected agendas: Agenda[] = [];
   protected carregando = true;
-
   protected erro = '';
   protected excluindoAgendaId: number | null = null;
-
-  protected perfis: { id: number; nome: string; tipo: string }[] = [];
-
-  protected novoTitulo = '';
-  protected novaDescricao = '';
-  protected novaDataEvento = '';
-  protected novoPerfilId = 1;
-
-  protected salvando = false;
-  protected mensagem = '';
-
   protected agendaSelecionadaId: number | null = null;
-  protected respostas: Resposta[] = [];
-
-  protected formulario: FormGroup;
-
-  protected get nomeAluno(): string {
-    return this.formulario.controls.nomeAluno.value;
-  }
-
-  protected set nomeAluno(valor: string) {
-    this.formulario.controls.nomeAluno.setValue(valor);
-  }
-
-  protected get comentarioResposta(): string {
-    return this.formulario.controls.comentarioResposta.value;
-  }
-
-  protected set comentarioResposta(valor: string) {
-    this.formulario.controls.comentarioResposta.setValue(valor);
-  }
-
-  protected get arquivoSelecionado(): File | null {
-    return this.formulario.controls.arquivoSelecionado.value;
-  }
-
-  protected set arquivoSelecionado(valor: File | null) {
-    this.formulario.controls.arquivoSelecionado.setValue(valor);
-  }
-
+  protected respostas: RespostaAgenda[] = [];
   protected carregandoRespostas = false;
   protected enviandoResposta = false;
   protected mensagemResposta = '';
-
-  protected solicitandoRelatorio = false;
-  protected mensagemRelatorio = '';
-  protected erroRelatorio = false;
-
   protected formatoData = 'dd/MM/yyyy HH:mm';
 
+  protected formulario: FormularioRespostaAgenda;
+
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly auth = inject(AuthService);
+  private respostaDialogRef: DialogRef<unknown, AnswerAgendaComponent> | null = null;
+
   constructor(
-    private _http: HttpClient,
-    private _formBuilder: FormBuilder,
-    private _translate: TranslateService,
+    private readonly http: HttpClient,
+    private readonly formBuilder: FormBuilder,
+    private readonly translate: TranslateService,
+    private readonly dialog: Dialog,
+    private _modalService: ModalService,
   ) {
-    this.onAtualizarFormatoData();
-
-    this._translate.onLangChange.subscribe(() => {
-      this.onAtualizarFormatoData();
-    });
+    this.atualizarFormatoData();
+    this.translate.onLangChange
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.atualizarFormatoData());
   }
 
-  public onAtualizarFormatoData(): void {
-    const idioma = this._translate.currentLang();
+  public animateForm(event: AnimationCallbackEvent): void {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
 
-    this.formatoData = idioma === 'en' ? 'MM/dd/yyyy hh:mm a' : 'dd/MM/yyyy HH:mm';
+    event.target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
   }
 
-  public ngOnInit() {
+  protected get podeConsultarRespostas(): boolean {
+    return this.auth.user?.role === 'editor' || this.auth.user?.role === 'administrador';
+  }
+
+  protected get isAdministrador(): boolean {
+    return this.auth.user?.role === 'administrador';
+  }
+
+  protected get agendaSelecionada(): Agenda | undefined {
+    return this.agendas.find((agenda) => agenda.id === this.agendaSelecionadaId);
+  }
+
+  public ngOnInit(): void {
     this.initForm();
-    this._http.get<Agenda[]>('http://localhost:8000/api/agendas').subscribe({
-      next: (dados) => {
-        this.agendas = dados;
+    this.carregarAgendas();
+  }
+
+  private carregarAgendas(): void {
+    this.http.get<Agenda[]>('http://localhost:8000/api/agendas').subscribe({
+      next: (agendas) => {
+        this.agendas = agendas;
         this.carregando = false;
       },
       error: (erro) => {
@@ -123,213 +88,244 @@ export class AgendaListComponent implements OnInit {
         this.carregando = false;
       },
     });
-
-    this._http
-      .get<{ id: number; nome: string; tipo: string }[]>('http://localhost:8000/api/perfis')
-      .subscribe({
-        next: (dados) => {
-          this.perfis = dados;
-
-          if (dados.length > 0) {
-            this.novoPerfilId = dados[0].id;
-          }
-        },
-        error: (erro) => {
-          console.error('Erro ao buscar perfis:', erro);
-        },
-      });
   }
 
-  protected showMessageError(ctrlName: string): any {
-    const ctrl = this.formulario.get(ctrlName);
-    const [key, params] = Object.entries(ctrl?.errors as any)[0];
-    return { key: `geral.${key}`, params };
-  }
-
-  public onObterErroNome(campo: AbstractControl): string | null {
-    if (campo.hasError('required')) {
-      return 'enviarResposta.nome-obrigatorio';
-    }
-
-    if (campo.hasError('minlength')) {
-      return 'enviarResposta.nome-minimo';
-    }
-
-    return null;
-  }
-
-  public onObterErroComentario(campo: AbstractControl): string | null {
-    if (campo.hasError('required')) {
-      return 'enviarResposta.comentario-obrigatorio';
-    }
-
-    return null;
-  }
-
-  public onCadastrarAgenda(dados?: {
-    titulo: string;
-    descricao: string;
-    dataEvento: string;
-    perfilId: number;
-  }): void {
-    this.mensagem = '';
-
-    const titulo = dados?.titulo ?? this.novoTitulo.trim();
-    const descricao = dados?.descricao ?? this.novaDescricao.trim();
-    const dataEvento = dados?.dataEvento ?? this.novaDataEvento;
-    const perfilId = dados?.perfilId ?? this.novoPerfilId;
-
-    if (!titulo || !dataEvento || !perfilId) {
-      this.mensagem = 'Preencha o título, a data e o perfil.';
-      return;
-    }
-
-    this.salvando = true;
-
-    const novaAgenda = {
-      perfil_id: perfilId,
-      titulo,
-      descricao,
-      data_evento: dataEvento,
-      status: 'ativo',
-    };
-
-    this._http.post<Agenda>('http://localhost:8000/api/agendas', novaAgenda).subscribe({
-      next: (agendaCriada) => {
-        this.agendas.push(agendaCriada);
-        this.novoTitulo = '';
-        this.novaDescricao = '';
-        this.novaDataEvento = '';
-        this.mensagem = 'Agenda cadastrada com sucesso!';
-        this.salvando = false;
-      },
-      error: (erro) => {
-        console.error('Erro ao cadastrar agenda:', erro);
-        this.mensagem = 'Não foi possível cadastrar a agenda.';
-        this.salvando = false;
-      },
-    });
+  private atualizarFormatoData(): void {
+    this.formatoData = this.translate.currentLang() === 'en'
+      ? 'MM/dd/yyyy hh:mm a'
+      : 'dd/MM/yyyy HH:mm';
   }
 
   public onSelecionarAgenda(agendaId: number): void {
+    if (this.respostaDialogRef) {
+      this.respostaDialogRef.close();
+    }
+
     this.agendaSelecionadaId = agendaId;
     this.respostas = [];
     this.mensagemResposta = '';
-    this.nomeAluno = '';
-    this.comentarioResposta = '';
-    this.arquivoSelecionado = null;
-    this.carregarRespostas(agendaId);
+    this.formulario.reset();
+
+    this.carregandoRespostas = this.podeConsultarRespostas;
+    this.abrirModalResposta();
+
+    if (this.podeConsultarRespostas) {
+      this.carregarRespostas(agendaId);
+    }
   }
 
-  public onExcluirAgenda(agenda: AgendaLista): void {
-    const confirmacao = this._translate.instant('listaDeAgendas.confirmarExclusao', {
-      titulo: agenda.titulo,
+  private abrirModalResposta(): void {
+    const ref = this.dialog.open(AnswerAgendaComponent, {
+      width: '800px',
+      maxWidth: '90vw',
+      maxHeight: '90vh',
+      hasBackdrop: true,
+      disableClose: false,
+      backdropClass: 'bg-black/40',
     });
 
-    if (!window.confirm(confirmacao) || this.excluindoAgendaId !== null) {
+    this.respostaDialogRef = ref;
+    const modal = ref.componentInstance;
+
+    if (!modal) {
+      ref.close();
       return;
     }
 
-    this.excluindoAgendaId = agenda.id;
+    modal.tituloAgenda = this.agendaSelecionada?.titulo ?? '';
+    modal.descricaoAgenda = this.agendaSelecionada?.descricao ?? '';
+    modal.formulario = this.formulario;
+    modal.respostas = this.respostas;
+    modal.carregandoRespostas = this.carregandoRespostas;
+    modal.formatoData = this.formatoData;
+    modal.enviandoResposta = this.enviandoResposta;
+    modal.podeConsultarRespostas = this.podeConsultarRespostas;
 
-    this._http.delete<void>(`http://localhost:8000/api/agendas/${agenda.id}`).subscribe({
-      next: () => {
-        this.agendas = this.agendas.filter((item) => item.id !== agenda.id);
+    modal.enviar.subscribe(() => this.onEnviarResposta());
+    modal.arquivoAlterado.subscribe((event) => this.onArquivoSelecionado(event));
 
-        if (this.agendaSelecionadaId === agenda.id) {
-          this.agendaSelecionadaId = null;
-          this.respostas = [];
-        }
-
-        this.excluindoAgendaId = null;
-      },
-      error: (erro) => {
-        console.error('Erro ao excluir agenda:', erro);
-        window.alert(this._translate.instant('listaDeAgendas.erroExclusao'));
-        this.excluindoAgendaId = null;
-      },
+    ref.closed.pipe(take(1)).subscribe(() => {
+      if (this.respostaDialogRef === ref) {
+        this.respostaDialogRef = null;
+        this.limparSelecao();
+      }
     });
+  }
+
+  private limparSelecao(): void {
+    this.agendaSelecionadaId = null;
+    this.respostas = [];
+    this.carregandoRespostas = false;
+    this.mensagemResposta = '';
+    this.formulario.reset();
   }
 
   private carregarRespostas(agendaId: number): void {
     this.carregandoRespostas = true;
 
-    this._http
-      .get<Resposta[]>(`http://localhost:8000/api/agendas/${agendaId}/respostas`)
-      .subscribe({
-        next: (dados) => {
-          this.respostas = dados;
-          this.carregandoRespostas = false;
-        },
-        error: (erro) => {
-          console.error('Erro ao carregar respostas:', erro);
-          this.mensagemResposta = 'Não foi possível carregar as respostas.';
-          this.carregandoRespostas = false;
-        },
-      });
+    this.http.get<RespostaAgenda[]>(`http://localhost:8000/api/agendas/${agendaId}/respostas`).subscribe({
+      next: (respostas) => {
+        if (this.agendaSelecionadaId !== agendaId) return;
+        this.respostas = respostas;
+        this.carregandoRespostas = false;
+        if (this.respostaDialogRef?.componentInstance) {
+          this.respostaDialogRef.componentInstance.respostas = respostas;
+          this.respostaDialogRef.componentInstance.carregandoRespostas = false;
+        }
+      },
+      error: (erro) => {
+        console.error('Erro ao carregar respostas:', erro);
+        if (this.agendaSelecionadaId !== agendaId) return;
+        this.mensagemResposta = 'Não foi possível carregar as respostas.';
+        this.carregandoRespostas = false;
+        if (this.respostaDialogRef?.componentInstance) {
+          this.respostaDialogRef.componentInstance.mensagemResposta = this.mensagemResposta;
+          this.respostaDialogRef.componentInstance.carregandoRespostas = false;
+        }
+      },
+    });
   }
 
   public onArquivoSelecionado(event: Event): void {
-    const campo = event.target as HTMLInputElement;
-    this.arquivoSelecionado = campo.files?.[0] ?? null;
+    const input = event.target as HTMLInputElement;
+    this.formulario.controls.arquivoSelecionado.setValue(input.files?.[0] ?? null);
   }
 
   public onEnviarResposta(): void {
-    if (this.formulario.valid) {
-      if (!this.enviandoResposta) {
-        this.enviandoResposta = true;
-        this.save();
-      }
-    } else {
-      this.formulario.markAllAsTouched();
-      alert(this._translate.instant('criarAgenda.campos-invalidos'));
+    const agendaId = this.agendaSelecionadaId;
+    if (agendaId === null || this.enviandoResposta) {
+      return;
     }
+
+    const modal = this.respostaDialogRef?.componentInstance;
+    this.mensagemResposta = '';
+    if (modal) {
+      modal.mensagemResposta = '';
+    }
+
+    this.formulario.markAllAsTouched();
+    this.formulario.markAllAsDirty();
+    if (this.formulario.invalid) {
+      this.mensagemResposta = this.translate.instant('criarAgenda.campos-invalidos');
+      if (modal) {
+        modal.mensagemResposta = this.mensagemResposta;
+      }
+      return;
+    }
+
+    this.save(agendaId);
   }
 
-  private save() {
+  private save(agendaId: number): void {
+    const dialogRef = this.respostaDialogRef;
+    const modal = dialogRef?.componentInstance;
+    const { nomeAluno, comentarioResposta, arquivoSelecionado } = this.formulario.getRawValue();
     const dados = new FormData();
-    dados.append('aluno_nome', this.nomeAluno.trim());
-    dados.append('comentario', this.comentarioResposta.trim());
-
-    if (this.arquivoSelecionado) {
-      dados.append('arquivo', this.arquivoSelecionado);
+    dados.append('aluno_nome', nomeAluno.trim());
+    dados.append('comentario', comentarioResposta.trim());
+    if (arquivoSelecionado) {
+      dados.append('arquivo', arquivoSelecionado);
     }
 
-    this._http
-      .post<Resposta>(
-        `http://localhost:8000/api/agendas/${this.agendaSelecionadaId}/respostas`,
-        dados,
+    this.enviandoResposta = true;
+    if (modal) {
+      modal.enviandoResposta = true;
+    }
+
+    this.http.post<RespostaAgenda>(`http://localhost:8000/api/agendas/${agendaId}/respostas`, dados)
+      .pipe(
+        take(1),
+        finalize(() => {
+          this.enviandoResposta = false;
+          const modalAtual = this.respostaDialogRef?.componentInstance;
+          if (modalAtual) {
+            modalAtual.enviandoResposta = false;
+          }
+        }),
       )
-      .pipe(take(1))
       .subscribe({
         next: () => {
-          const agendaId = this.agendaSelecionadaId!;
+          if (this.respostaDialogRef !== dialogRef || this.agendaSelecionadaId !== agendaId) {
+            return;
+          }
+
           this.formulario.reset();
           this.mensagemResposta = 'Resposta enviada com sucesso!';
-          this.carregarRespostas(agendaId);
+          if (modal) {
+            modal.mensagemResposta = this.mensagemResposta;
+            modal.arquivoSelecionado = null;
+          }
+          if (this.podeConsultarRespostas) {
+            this.carregarRespostas(agendaId);
+          }
         },
         error: (erro) => {
           console.error('Erro ao enviar resposta:', erro);
+          if (this.respostaDialogRef !== dialogRef || this.agendaSelecionadaId !== agendaId) {
+            return;
+          }
 
-          if (erro.status === 422) {
-            this.mensagemResposta =
-              'Confira os campos preenchidos e o tamanho do arquivo (máximo 10 MB).';
-          } else {
-            this.mensagemResposta = 'Não foi possível enviar a resposta. Tente novamente.';
+          this.mensagemResposta = erro.status === 422
+            ? 'Confira os campos preenchidos e o tamanho do arquivo (máximo 10 MB).'
+            : 'Não foi possível enviar a resposta. Tente novamente.';
+          if (modal) {
+            modal.mensagemResposta = this.mensagemResposta;
           }
         },
-        complete: () => (this.enviandoResposta = false),
       });
   }
 
-  private initForm() {
-    this.formulario = this._formBuilder.group({
-      nomeAluno: [
-        undefined,
-        [Validators.required, Validators.pattern(/.*\S.*/), Validators.minLength(3)],
-      ],
-      comentarioResposta: [undefined, [Validators.pattern(/.*\S.*/)]],
-      arquivoSelecionado: null,
+  private initForm(): void {
+    this.formulario = this.formBuilder.group({
+      nomeAluno: this.formBuilder.nonNullable.control('', [
+        Validators.required,
+        Validators.pattern(/.*\S.*/),
+        Validators.minLength(3),
+      ]),
+      comentarioResposta: this.formBuilder.nonNullable.control('', [
+        Validators.required,
+        Validators.pattern(/.*\S.*/),
+      ]),
+      arquivoSelecionado: this.formBuilder.control<File | null>(null),
+    });
+  }
+
+  public async onExcluir(agendaId?: number): Promise<void> {
+    const confirmar = await this._modalService.confirmar({
+      titulo: 'Excluir registro?',
+      mensagem: 'Essa ação não poderá ser desfeita.',
+      textoConfirmar: 'Excluir',
+      textoCancelar: 'Cancelar'
+    });
+
+    if (confirmar) {
+      this.excluir(agendaId ?? this.agendaSelecionadaId);
+    }
+  }
+
+  public excluir(agendaId: number | null): void {
+    if (agendaId === null || this.excluindoAgendaId !== null) {
+      return;
+    }
+
+    this.excluindoAgendaId = agendaId;
+    this.http.delete(`http://localhost:8000/api/agendas/${agendaId}`).subscribe({
+      next: () => {
+        this.agendas = this.agendas.filter((agenda) => agenda.id !== agendaId);
+        if (this.agendaSelecionadaId === agendaId) {
+          if (this.respostaDialogRef) {
+            this.respostaDialogRef.close();
+          } else {
+            this.limparSelecao();
+          }
+        }
+        this.excluindoAgendaId = null;
+      },
+      error: (erro) => {
+        console.error('Erro ao excluir agenda:', erro);
+        this.erro = 'Não foi possível excluir a agenda.';
+        this.excluindoAgendaId = null;
+      },
     });
   }
 }
