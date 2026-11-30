@@ -1,8 +1,15 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { DialogRef } from '@angular/cdk/dialog';
-import { TranslatePipe } from '@ngx-translate/core';
+import { Component, ElementRef, EventEmitter, Inject, Output, viewChild } from '@angular/core';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 
 export interface RespostaAgenda {
@@ -14,11 +21,21 @@ export interface RespostaAgenda {
   created_at: string;
 }
 
-export type FormularioRespostaAgenda = FormGroup<{
+type FormularioRespostaAgenda = FormGroup<{
   nomeAluno: FormControl<string>;
   comentarioResposta: FormControl<string>;
   arquivoSelecionado: FormControl<File | null>;
 }>;
+
+export interface AnswerAgendaData {
+  tituloAgenda: string;
+  descricaoAgenda: string;
+  respostas: RespostaAgenda[];
+  carregandoRespostas: boolean;
+  formatoData: string;
+  enviandoResposta: boolean;
+  podeConsultarRespostas: boolean;
+}
 
 @Component({
   standalone: true,
@@ -27,24 +44,76 @@ export type FormularioRespostaAgenda = FormGroup<{
   templateUrl: './answer-agenda.component.html',
 })
 export class AnswerAgendaComponent {
-  @Input({ required: true }) public formulario!: FormularioRespostaAgenda;
-  @Input() public enviandoResposta = false;
-  @Input() public mensagemResposta = '';
-  @Input() public respostas: RespostaAgenda[] = [];
-  @Input() public carregandoRespostas = false;
-  @Input() public formatoData = 'dd/MM/yyyy HH:mm';
-  @Input() public arquivoSelecionado: File | null = null;
-  @Input() public tituloAgenda = '';
-  @Input() public descricaoAgenda: string | null = null;
-  @Input() public podeConsultarRespostas = false;
+  public respostas: RespostaAgenda[];
+  public carregandoRespostas: boolean;
+  public enviandoResposta: boolean;
+  public mensagemResposta = '';
 
-  @Output() public enviar = new EventEmitter<void>();
-  @Output() public arquivoAlterado = new EventEmitter<Event>();
+  protected readonly formulario: FormularioRespostaAgenda;
 
-  constructor(private readonly dialogRef: DialogRef) {}
+  private readonly arquivo = viewChild<ElementRef<HTMLInputElement>>('arquivo');
 
-  public onFechar(): void {
+  constructor(
+    private readonly dialogRef: DialogRef,
+    private readonly _formBuilder: FormBuilder,
+    private readonly translate: TranslateService,
+    @Inject(DIALOG_DATA) protected readonly data: AnswerAgendaData,
+  ) {
+    this.respostas = data.respostas;
+    this.carregandoRespostas = data.carregandoRespostas;
+    this.enviandoResposta = data.enviandoResposta;
+    this.formulario = this._formBuilder.group({
+      nomeAluno: this._formBuilder.nonNullable.control('', [
+        Validators.required,
+        Validators.pattern(/.*\S.*/),
+        Validators.minLength(3),
+      ]),
+      comentarioResposta: this._formBuilder.nonNullable.control('', [
+        Validators.required,
+        Validators.pattern(/.*\S.*/),
+      ]),
+      arquivoSelecionado: this._formBuilder.control<File | null>(null),
+    });
+  }
+
+  public resetForm() {
+    this.formulario.reset();
+    const input = this.arquivo()?.nativeElement;
+    if (input) {
+      input.value = '';
+    }
+  }
+
+  protected onFechar() {
     this.dialogRef.close();
+  }
+
+  protected onArquivoSelecionado(input: HTMLInputElement) {
+    this.formulario.controls.arquivoSelecionado.setValue(input.files?.[0] ?? null);
+  }
+
+  protected onEnviarResposta() {
+    if (this.enviandoResposta) {
+      return;
+    }
+
+    this.mensagemResposta = '';
+    this.formulario.markAllAsTouched();
+    this.formulario.markAllAsDirty();
+    if (this.formulario.invalid) {
+      this.mensagemResposta = this.translate.instant('criarAgenda.campos-invalidos');
+      return;
+    }
+
+    const { nomeAluno, comentarioResposta, arquivoSelecionado } = this.formulario.getRawValue();
+    const dados = new FormData();
+    dados.append('aluno_nome', nomeAluno.trim());
+    dados.append('comentario', comentarioResposta.trim());
+    if (arquivoSelecionado) {
+      dados.append('arquivo', arquivoSelecionado);
+    }
+
+    this.dialogRef.close(dados);
   }
 
   protected showMessageError(campo: AbstractControl) {
