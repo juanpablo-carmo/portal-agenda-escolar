@@ -1,6 +1,7 @@
 <div *ngIf="!carregando && !erro && agendas.length > 0" class="flex min-w-0 flex-col gap-2">
   <article
     *ngFor="let agenda of agendas"
+    (animate.enter)="animateForm($event)"
     (click)="selecionar.emit(agenda.id)"
     [ngClass]="agendaSelecionadaId === (agenda.id)
     ? 'shadow-[-8px_0_1px_0px_var(--color-green-500)]'

@@ -37,7 +37,9 @@ return [
 
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
-    ],
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'frontend_url' => env('FRONTEND_URL', 'http://localhost:4200'),
+        ],
 
     'auth' => [
         'admin_email' => env('AUTH_ADMIN_EMAIL'),

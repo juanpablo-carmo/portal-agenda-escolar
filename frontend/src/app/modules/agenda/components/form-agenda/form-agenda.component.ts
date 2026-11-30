@@ -19,6 +19,7 @@ import {
 
 import { COMMONS_MODULES } from '../../../../shared';
 import { TranslateService, TranslateDirective } from '@ngx-translate/core';
+import { ModalService } from '../../../../core/services/modal.service';
 
 export interface Perfil {
   id: number;
@@ -52,6 +53,7 @@ export class FormAgendaComponent implements OnInit, OnChanges {
 constructor(
   private _translate: TranslateService,
   private _form: FormBuilder,
+  private _modalService: ModalService,
 ) {
   this.formulario = this._form.group({
     titulo: ['', [Validators.required, Validators.minLength(3)]],
@@ -106,7 +108,11 @@ constructor(
       this.formulario.markAllAsTouched();
       this.formulario.markAllAsDirty();
 
-      alert(this._translate.instant('criarAgenda.campos-invalidos'));
+      this._modalService.abrir({
+        tipo: 'erro',
+        titulo: this._translate.instant('criarAgenda.erro-validacao-titulo'),
+        mensagem: this._translate.instant('criarAgenda.campos-invalidos'),
+      });
 
       return;
     }

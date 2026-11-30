@@ -1,11 +1,12 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Component } from '@angular/core';
+import { Component, afterNextRender } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { COMMONS_MODULES } from '../../shared';
 import { PerfilComponent } from '../popover/perfil/perfil.component';
 import { AuthService } from '../../auth/auth.service';
 import { SupportComponent } from '../../shared/componets/modal/support/support.component';
+import { forkJoin } from 'rxjs';
 
 @Component({
   imports: [COMMONS_MODULES, PerfilComponent],

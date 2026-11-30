@@ -48,7 +48,8 @@
     "descricao-obrigatoria": "The description is required",
     "agenda-failed": "Unable to register the schedule",
     "agenda-sucess": "Schedule saved successfully",
-    "campos-invalidos": "Some required fields are missing. Check the form and try again."
+    "erro-validacao-titulo": "Review the form fields",
+    "campos-invalidos": "Some form fields are invalid. Please check and try again."
   },
   "listaDeAgendas": {
     "titulo-pagina": "Select a schedule",

@@ -8,6 +8,7 @@ use Google\Client as GoogleClient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -20,27 +21,53 @@ class GoogleAuthController extends Controller
         ]);
     }
 
+
     public function login(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'credential' => ['required', 'string', 'max:8192'],
+            'code' => ['required', 'string', 'max:8192'],
         ]);
 
         $clientId = config('services.google.client_id');
-        if (! $clientId) {
+        $clientSecret = config('services.google.client_secret');
+        $frontendUrl = rtrim(config('services.google.frontend_url'), '/');
+
+        if (! $clientId || ! $clientSecret) {
             return response()->json(['message' => 'Google login is not configured.'], 503);
         }
 
+        if (
+            $request->header('X-Requested-With') !== 'XmlHttpRequest' ||
+            $request->header('Origin') !== $frontendUrl
+        ) {
+            return response()->json(['message' => 'Invalid authentication request.'], 403);
+        }
+
         try {
+            $googleResponse = Http::asForm()->post('https://oauth2.googleapis.com/token', [
+                'code' => $validated['code'],
+                'client_id' => $clientId,
+                'client_secret' => $clientSecret,
+                'redirect_uri' => $frontendUrl,
+                'grant_type' => 'authorization_code',
+            ])->throw()->json();
+
             $google = new GoogleClient(['client_id' => $clientId]);
-            $claims = $google->verifyIdToken($validated['credential']);
+            $claims = $google->verifyIdToken($googleResponse['id_token'] ?? '');
         } catch (Throwable $exception) {
             report($exception);
             $claims = false;
         }
 
-        if (! $claims || empty($claims['sub']) || empty($claims['email']) || ($claims['email_verified'] ?? false) !== true) {
-            return response()->json(['message' => 'The Google credential is invalid or the email is not verified.'], 401);
+        if (
+            ! $claims ||
+            empty($claims['sub']) ||
+            empty($claims['email']) ||
+            ($claims['email_verified'] ?? false) !== true
+        ) {
+            return response()->json([
+                'message' => 'The Google credential is invalid or the email is not verified.',
+            ], 401);
         }
 
         $configuredAdminEmail = Str::lower(trim((string) config('services.auth.admin_email')));
@@ -48,7 +75,6 @@ class GoogleAuthController extends Controller
             $user = User::query()->where('google_id', $claims['sub'])->first();
 
             if (! $user) {
-                // A verified Google email may be linked to an existing local account.
                 $user = User::query()->where('email', $claims['email'])->first();
             }
 
@@ -84,6 +110,7 @@ class GoogleAuthController extends Controller
             ],
         ]);
     }
+
 
     public function me(Request $request): JsonResponse
     {

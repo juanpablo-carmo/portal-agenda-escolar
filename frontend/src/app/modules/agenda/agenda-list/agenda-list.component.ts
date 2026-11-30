@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, AnimationCallbackEvent } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { TranslateService } from '@ngx-translate/core';
@@ -13,6 +13,7 @@ import {
   FormularioRespostaAgenda,
 } from '../components/answer-agenda/answer-agenda.component';
 import { Agenda, ListAgendaComponent } from '../components/agenda-list/list-agenda.component';
+import { ModalService } from '../../../core/services/modal.service';
 
 @Component({
   standalone: true,
@@ -51,11 +52,20 @@ export class AgendaListComponent implements OnInit {
     private readonly http: HttpClient,
     private readonly translate: TranslateService,
     private readonly dialog: Dialog,
+    private _modalService: ModalService,
   ) {
     this.atualizarFormatoData();
     this.translate.onLangChange
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.atualizarFormatoData());
+  }
+
+  public animateForm(event: AnimationCallbackEvent): void {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    event.target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
   }
 
   protected get podeConsultarRespostas(): boolean {
@@ -253,26 +263,37 @@ export class AgendaListComponent implements OnInit {
     });
   }
 
-  public onExcluirAgenda(agenda: Agenda): void {
-    if (!this.isAdministrador || this.excluindoAgendaId !== null) return;
 
-    const confirmar = this.translate.instant('listaDeAgendas.confirmarExclusao', {
-      titulo: agenda.titulo,
+  public async onExcluir(agendaId?: number): Promise<void> {
+    const confirmar = await this._modalService.confirmar({
+      titulo: 'Excluir registro?',
+      mensagem: 'Essa ação não poderá ser desfeita.',
+      textoConfirmar: 'Excluir',
+      textoCancelar: 'Cancelar'
     });
-    if (!window.confirm(confirmar)) return;
 
-    this.excluindoAgendaId = agenda.id;
-    this.http.delete<void>(`http://localhost:8000/api/agendas/${agenda.id}`).subscribe({
+    if (confirmar) {
+      this.excluir(agendaId ?? this.agendaSelecionadaId);
+    }
+  }
+
+  public excluir(agendaId: number | null): void {
+    if (agendaId === null || this.excluindoAgendaId !== null) {
+      return;
+    }
+
+    this.excluindoAgendaId = agendaId;
+    this.http.delete(`http://localhost:8000/api/agendas/${agendaId}`).subscribe({
       next: () => {
-        this.agendas = this.agendas.filter((item) => item.id !== agenda.id);
-        this.excluindoAgendaId = null;
-        if (this.agendaSelecionadaId === agenda.id) {
-          this.respostaDialogRef?.close();
+        this.agendas = this.agendas.filter((agenda) => agenda.id !== agendaId);
+        if (this.agendaSelecionadaId === agendaId) {
+          this.limparSelecao();
         }
+        this.excluindoAgendaId = null;
       },
       error: (erro) => {
         console.error('Erro ao excluir agenda:', erro);
-        window.alert(this.translate.instant('listaDeAgendas.erroExclusao'));
+        this.erro = 'Não foi possível excluir a agenda.';
         this.excluindoAgendaId = null;
       },
     });

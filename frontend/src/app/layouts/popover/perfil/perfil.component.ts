@@ -26,6 +26,10 @@ export class PerfilComponent implements OnInit {
     return 'assets/images/empty-avatar.png';
   }
 
+  get roleUsuario(): string {
+    return this.auth.user?.role ?? '';
+  }
+
   ngOnInit(): void {
     this.modoEscuro = localStorage.getItem('tema') === 'escuro';
     document.documentElement.classList.toggle('dark', this.modoEscuro);

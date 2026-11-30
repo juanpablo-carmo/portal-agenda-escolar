@@ -1,1 +1,14 @@
 <router-outlet></router-outlet>
+<app-modal></app-modal>
+
+<div
+  class="fixed inset-0 z-[100] flex items-center justify-center bg-white transition-opacity duration-500 ease-out dark:bg-slate-900 motion-reduce:transition-none"
+  [class.pointer-events-none]="!loading.isLoading()"
+  [class.opacity-0]="!loading.isLoading()"
+  [attr.aria-hidden]="!loading.isLoading()"
+>
+  <div class="flex flex-col items-center gap-4 text-[#6e52b2]" role="status" aria-live="polite">
+    <span class="size-12 animate-spin rounded-full border-4 border-current border-r-transparent"></span>
+    <span class="text-sm font-medium">Carregando...</span>
+  </div>
+</div>

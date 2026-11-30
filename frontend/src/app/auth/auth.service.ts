@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, finalize, tap } from 'rxjs';
 
@@ -57,8 +57,10 @@ export class AuthService {
     );
   }
 
-  public loginWithGoogle(credential: string): Observable<GoogleLoginResponse> {
-    return this.http.post<GoogleLoginResponse>(`${API_URL}/auth/google`, { credential }).pipe(
+  public loginWithGoogle(code: string): Observable<GoogleLoginResponse> {
+    const headers = new HttpHeaders({ 'X-Requested-With': 'XmlHttpRequest' });
+
+    return this.http.post<GoogleLoginResponse>(`${API_URL}/auth/google`, { code }, { headers }).pipe(
       tap((response) => {
         localStorage.setItem(TOKEN_KEY, response.token);
         localStorage.setItem(USER_KEY, JSON.stringify(response.user));

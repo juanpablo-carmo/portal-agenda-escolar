@@ -48,7 +48,8 @@
     "descricao-obrigatoria": "A descrição é obrigatória",
     "agenda-failed": "Não foi possível cadastrar a agenda",
     "agenda-sucess": "Agenda salva com sucesso",
-    "campos-invalidos": "Existem campos obrigatórios que não foram preenchidos. Verifique e tente novamente."
+    "erro-validacao-titulo": "Revise os campos do formulário",
+    "campos-invalidos": "Alguns campos do formulário estão inválidos. Verifique e tente novamente."
   },
   "listaDeAgendas": {
     "titulo-pagina": "Selecione uma agenda",
