@@ -10,7 +10,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { COMMONS_MODULES } from '../../../shared';
 import {
   FormAgendaComponent,
-  Perfil,
+  type Perfil,
 } from '../components/form-agenda/form-agenda.component';
 
 
@@ -36,22 +36,7 @@ export class AgendaCreateComponent implements OnInit {
   }
 
   public ngOnInit(): void {
-    this.onCarregarPerfis();
-  }
-
-  private onCarregarPerfis(): void {
-    this._http.get<Perfil[]>('http://localhost:8000/api/perfis')
-      .subscribe({
-        next: (dados) => {
-          this.perfis = dados;
-          this._cdr.markForCheck();
-        },
-        error: (erro) => {
-          console.error('Erro ao buscar perfis:', erro);
-          this.mensagem = 'Não foi possível carregar os perfis.';
-          this._cdr.markForCheck();
-        },
-      });
+    this._carregarPerfis();
   }
 
   public onCadastrarAgenda(dados: {
@@ -84,6 +69,20 @@ export class AgendaCreateComponent implements OnInit {
         console.error('Erro ao cadastrar agenda:', erro);
         this.mensagem = this._translate.instant('criarAgenda.agenda-failed');
         this.salvando = false;
+        this._cdr.markForCheck();
+      },
+    });
+  }
+
+  private _carregarPerfis(): void {
+    this._http.get<Perfil[]>('http://localhost:8000/api/perfis').subscribe({
+      next: (dados) => {
+        this.perfis = dados;
+        this._cdr.markForCheck();
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar perfis:', erro);
+        this.mensagem = 'Não foi possível carregar os perfis.';
         this._cdr.markForCheck();
       },
     });

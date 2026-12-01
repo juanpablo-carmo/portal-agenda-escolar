@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, ElementRef, EventEmitter, Inject, Output, viewChild } from '@angular/core';
+import { Component, ElementRef, Inject, viewChild } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -51,13 +51,13 @@ export class AnswerAgendaComponent {
 
   protected readonly formulario: FormularioRespostaAgenda;
 
-  private readonly arquivo = viewChild<ElementRef<HTMLInputElement>>('arquivo');
+  private readonly _arquivo = viewChild<ElementRef<HTMLInputElement>>('arquivo');
 
   constructor(
-    private readonly dialogRef: DialogRef,
     private readonly _formBuilder: FormBuilder,
-    private readonly translate: TranslateService,
+    private readonly _translate: TranslateService,
     @Inject(DIALOG_DATA) protected readonly data: AnswerAgendaData,
+    private _dialogRef: DialogRef<FormData, AnswerAgendaComponent>,
   ) {
     this.respostas = data.respostas;
     this.carregandoRespostas = data.carregandoRespostas;
@@ -76,16 +76,16 @@ export class AnswerAgendaComponent {
     });
   }
 
-  public resetForm() {
+  public resetForm(): void {
     this.formulario.reset();
-    const input = this.arquivo()?.nativeElement;
+    const input = this._arquivo()?.nativeElement;
     if (input) {
       input.value = '';
     }
   }
 
   protected onFechar() {
-    this.dialogRef.close();
+    this._dialogRef.close();
   }
 
   protected onArquivoSelecionado(input: HTMLInputElement) {
@@ -98,10 +98,11 @@ export class AnswerAgendaComponent {
     }
 
     this.mensagemResposta = '';
+
     this.formulario.markAllAsTouched();
     this.formulario.markAllAsDirty();
     if (this.formulario.invalid) {
-      this.mensagemResposta = this.translate.instant('criarAgenda.campos-invalidos');
+      this.mensagemResposta = this._translate.instant('criarAgenda.campos-invalidos');
       return;
     }
 
@@ -113,7 +114,7 @@ export class AnswerAgendaComponent {
       dados.append('arquivo', arquivoSelecionado);
     }
 
-    this.dialogRef.close(dados);
+    this._dialogRef.close(dados);
   }
 
   protected showMessageError(campo: AbstractControl) {

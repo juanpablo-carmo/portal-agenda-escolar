@@ -11,6 +11,7 @@ import {
 
 import {
   FormGroup,
+  FormControl,
   FormBuilder,
   ReactiveFormsModule,
   Validators,
@@ -26,6 +27,13 @@ export interface Perfil {
   nome: string;
   tipo: string;
 }
+
+type FormularioAgenda = FormGroup<{
+  titulo: FormControl<string>;
+  descricao: FormControl<string>;
+  dataEvento: FormControl<string>;
+  perfilId: FormControl<number>;
+}>;
 
 @Component({
   selector: 'app-form-agenda',
@@ -44,24 +52,24 @@ export class FormAgendaComponent implements OnInit, OnChanges {
     perfilId: number;
   }>();
 
-  public formulario: FormGroup;
+  protected formulario: FormularioAgenda;
 
   protected idiomaAtual = 'pt-BR';
 
   private _idiomasSuportados = ['pt-BR', 'en'];
 
-constructor(
-  private _translate: TranslateService,
-  private _form: FormBuilder,
-  private _modalService: ModalService,
-) {
-  this.formulario = this._form.group({
-    titulo: ['', [Validators.required, Validators.minLength(3)]],
-    descricao: ['', [Validators.required]],
-    dataEvento: ['', [Validators.required]],
-    perfilId: [0, [Validators.min(1)]],
-  });
-}
+  constructor(
+    private _translate: TranslateService,
+    private _form: FormBuilder,
+    private _modalService: ModalService,
+  ) {
+    this.formulario = this._form.nonNullable.group({
+      titulo: ['', [Validators.required, Validators.minLength(3)]],
+      descricao: ['', [Validators.required]],
+      dataEvento: ['', [Validators.required]],
+      perfilId: [0, [Validators.min(1)]],
+    });
+  }
 
   public ngOnInit(): void {
     this._definirIdiomaInicial();
@@ -83,19 +91,7 @@ constructor(
     }
   }
 
-  public onObterErroTitulo(campo: AbstractControl): string | null {
-    if (campo.hasError('required')) {
-      return 'criarAgenda.titulo-obrigatorio';
-    }
-
-    if (campo.hasError('minlength')) {
-      return 'criarAgenda.titulo-minimo';
-    }
-
-    return null;
-  }
-
-  public animateForm(event: AnimationCallbackEvent): void {
+  public onAnimateForm(event: AnimationCallbackEvent): void {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
@@ -137,6 +133,18 @@ constructor(
     this._translate.use(idioma);
 
     localStorage.setItem('idioma', idioma);
+  }
+
+  protected obterErroTitulo(campo: AbstractControl): string | null {
+    if (campo.hasError('required')) {
+      return 'criarAgenda.titulo-obrigatorio';
+    }
+
+    if (campo.hasError('minlength')) {
+      return 'criarAgenda.titulo-minimo';
+    }
+
+    return null;
   }
 
   private _definirIdiomaInicial(): void {

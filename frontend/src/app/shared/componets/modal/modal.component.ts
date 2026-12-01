@@ -11,7 +11,7 @@ import { ModalConfig, ModalService } from '../../../core/services/modal.service'
   templateUrl: './modal.component.html'
 })
 export class ModalComponent {
-  public modal$: Observable<ModalConfig | null>;
+  protected modal$: Observable<ModalConfig | null>;
 
   constructor(
     private _modalService: ModalService

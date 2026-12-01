@@ -10,26 +10,30 @@ import { AuthService } from './auth.service';
   templateUrl: './pending-approval.component.html',
 })
 export class PendingApprovalComponent {
-  public checking = false;
-  public error = '';
+  protected checking = false;
+  protected error = '';
 
   constructor(
-    public readonly auth: AuthService,
-    private readonly router: Router,
+    protected readonly auth: AuthService,
+    private readonly _router: Router,
   ) {}
 
-  public verificarAprovacao(): void {
+  public onVerificarAprovacao(): void {
     this.checking = true;
     this.error = '';
     this.auth.getCurrentUser().subscribe({
       next: (user) => {
         this.checking = false;
-        if (user.role !== 'pendente') void this.router.navigateByUrl('/list');
+        if (user.role !== 'pendente') void this._router.navigateByUrl('/list');
       },
       error: () => {
         this.checking = false;
         this.error = 'Não foi possível verificar o acesso. Tente novamente.';
       },
     });
+  }
+
+  public onSair(): void {
+    this.auth.logout();
   }
 }

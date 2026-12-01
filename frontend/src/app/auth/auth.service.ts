@@ -25,11 +25,11 @@ const USER_KEY = 'portal_agenda_user';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private cachedUser: AuthUser | null = this.readUser();
+  private _cachedUser: AuthUser | null = this._readUser();
 
   constructor(
-    private readonly http: HttpClient,
-    private readonly router: Router,
+    private readonly _http: HttpClient,
+    private readonly _router: Router,
   ) {}
 
   public get token(): string | null {
@@ -37,7 +37,7 @@ export class AuthService {
   }
 
   public get user(): AuthUser | null {
-    return this.cachedUser;
+    return this._cachedUser;
   }
 
   public get isAuthenticated(): boolean {
@@ -45,13 +45,13 @@ export class AuthService {
   }
 
   public getGoogleConfig(): Observable<GoogleAuthConfig> {
-    return this.http.get<GoogleAuthConfig>(`${API_URL}/auth/config`);
+    return this._http.get<GoogleAuthConfig>(`${API_URL}/auth/config`);
   }
 
   public getCurrentUser(): Observable<AuthUser> {
-    return this.http.get<AuthUser>(`${API_URL}/auth/me`).pipe(
+    return this._http.get<AuthUser>(`${API_URL}/auth/me`).pipe(
       tap((user) => {
-        this.cachedUser = user;
+        this._cachedUser = user;
         localStorage.setItem(USER_KEY, JSON.stringify(user));
       }),
     );
@@ -60,18 +60,18 @@ export class AuthService {
   public loginWithGoogle(code: string): Observable<GoogleLoginResponse> {
     const headers = new HttpHeaders({ 'X-Requested-With': 'XmlHttpRequest' });
 
-    return this.http.post<GoogleLoginResponse>(`${API_URL}/auth/google`, { code }, { headers }).pipe(
+    return this._http.post<GoogleLoginResponse>(`${API_URL}/auth/google`, { code }, { headers }).pipe(
       tap((response) => {
         localStorage.setItem(TOKEN_KEY, response.token);
         localStorage.setItem(USER_KEY, JSON.stringify(response.user));
-        this.cachedUser = response.user;
+        this._cachedUser = response.user;
       }),
     );
   }
 
   public logout(): void {
     const request = this.token
-      ? this.http.post(`${API_URL}/auth/logout`, {}).pipe(finalize(() => this.clearSession()))
+      ? this._http.post(`${API_URL}/auth/logout`, {}).pipe(finalize(() => this.clearSession()))
       : null;
 
     if (request) {
@@ -84,11 +84,11 @@ export class AuthService {
   public clearSession(): void {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
-    this.cachedUser = null;
-    void this.router.navigate(['/login']);
+    this._cachedUser = null;
+    void this._router.navigate(['/login']);
   }
 
-  private readUser(): AuthUser | null {
+  private _readUser(): AuthUser | null {
     try {
       const savedUser = localStorage.getItem(USER_KEY);
       return savedUser ? (JSON.parse(savedUser) as AuthUser) : null;

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { DialogRef, Dialog } from '@angular/cdk/dialog';
+import { DialogRef } from '@angular/cdk/dialog';
 import { COMMONS_MODULES } from '../../..';
 import { RouterModule, Router } from '@angular/router';
 
@@ -12,9 +12,8 @@ import { RouterModule, Router } from '@angular/router';
 export class SupportComponent {
 
   constructor(
-    public router: Router,
+    protected router: Router,
     private _dialogRef: DialogRef,
-    private _dialog: Dialog,
   ){}
 
   public onFechar(): void {

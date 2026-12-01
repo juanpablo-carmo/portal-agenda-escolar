@@ -19,9 +19,6 @@ export interface Agenda {
   styleUrl: './list-agenda.component.css',
 })
 export class ListAgendaComponent {
-  protected formatoData = 'dd/MM';
-  protected selecionado = false;
-
   @Input() public agendas: Agenda[] = [];
   @Input() public agendaSelecionadaId: number | null = null;
   @Input() public canDelete = false;
@@ -31,17 +28,19 @@ export class ListAgendaComponent {
   @Output() public selecionar = new EventEmitter<number>();
   @Output() public excluir = new EventEmitter<Agenda>();
 
-  private readonly translate = inject(TranslateService);
-  private readonly destroyRef = inject(DestroyRef);
+  protected formatoData = 'dd/MM';
+
+  private readonly _translate = inject(TranslateService);
+  private readonly _destroyRef = inject(DestroyRef);
 
   constructor() {
-    this.atualizarFormatoData();
-    this.translate.onLangChange
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.atualizarFormatoData());
+    this._atualizarFormatoData();
+    this._translate.onLangChange
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe(() => this._atualizarFormatoData());
   }
 
-  public animateForm(event: AnimationCallbackEvent): void {
+  public onAnimateForm(event: AnimationCallbackEvent): void {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
@@ -49,7 +48,7 @@ export class ListAgendaComponent {
     event.target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
   }
 
-  private atualizarFormatoData(): void {
-    this.formatoData = this.translate.currentLang() === 'en' ? 'MM/dd' : 'dd/MM';
+  private _atualizarFormatoData(): void {
+    this.formatoData = this._translate.currentLang() === 'en' ? 'MM/dd' : 'dd/MM';
   }
 }
