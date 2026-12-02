@@ -14,6 +14,8 @@ import { forkJoin } from 'rxjs';
 })
 export class LayoutComponent {
   protected itemAtivo = 1;
+  protected menuAberto = false;
+  protected idioma = false;
 
   constructor(
     private _translate: TranslateService,
@@ -42,10 +44,20 @@ export class LayoutComponent {
     this._translate.use(idioma).subscribe({
       next: () => console.log('Idioma alterado:', idioma),
       error: (erro) => console.error('Erro ao alterar idioma:', erro),
+
+
     });
 
     localStorage.setItem('idioma', idioma);
   }
+
+  public onAlternarIdioma(): void {
+    const idioma = this.itemAtivo === 1 ? 'en' : 'pt-BR';
+    const item = idioma === 'en' ? 2 : 1;
+
+    this.onSelecionarIdioma(item, idioma);
+  }
+
   public onAbrirModal(): void {
     this._dialog.open(SupportComponent, {
       width: '450px',

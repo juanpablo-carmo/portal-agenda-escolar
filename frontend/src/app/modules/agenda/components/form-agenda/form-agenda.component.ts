@@ -19,8 +19,13 @@ import {
 } from '@angular/forms';
 
 import { COMMONS_MODULES } from '../../../../shared';
-import { TranslateService, TranslateDirective } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 import { ModalService } from '../../../../core/services/modal.service';
+import { MAT_DATE_LOCALE, MatNativeDateModule } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 
 export interface Perfil {
   id: number;
@@ -31,19 +36,29 @@ export interface Perfil {
 type FormularioAgenda = FormGroup<{
   titulo: FormControl<string>;
   descricao: FormControl<string>;
-  dataEvento: FormControl<string>;
+  dataEventoData: FormControl<Date | null>;
   perfilId: FormControl<number>;
 }>;
 
 @Component({
   selector: 'app-form-agenda',
-  imports: [COMMONS_MODULES, ReactiveFormsModule, TranslateDirective],
+  imports: [
+    COMMONS_MODULES,
+    ReactiveFormsModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatNativeDateModule,
+    MatSelectModule,
+  ],
+  providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }],
   templateUrl: './form-agenda.component.html',
 })
 export class FormAgendaComponent implements OnInit, OnChanges {
   @Input() public perfis: Perfil[] = [];
   @Input() public salvando = false;
   @Input() public mensagem = '';
+  @Input() public mensagemErro = false;
 
   @Output() public cadastrar = new EventEmitter<{
     titulo: string;
@@ -66,7 +81,7 @@ export class FormAgendaComponent implements OnInit, OnChanges {
     this.formulario = this._form.nonNullable.group({
       titulo: ['', [Validators.required, Validators.minLength(3)]],
       descricao: ['', [Validators.required]],
-      dataEvento: ['', [Validators.required]],
+      dataEventoData: new FormControl<Date | null>(null, [Validators.required]),
       perfilId: [0, [Validators.min(1)]],
     });
   }
@@ -86,7 +101,10 @@ export class FormAgendaComponent implements OnInit, OnChanges {
       }
     }
 
-    if (changes['mensagem'] && this.mensagem === 'Salvo com sucesso!') {
+    if (
+      changes['mensagem'] &&
+      this.mensagem === this._translate.instant('criarAgenda.agenda-sucess')
+    ) {
       this._limparFormulario();
     }
   }
@@ -118,7 +136,7 @@ export class FormAgendaComponent implements OnInit, OnChanges {
     this.cadastrar.emit({
       titulo: dados.titulo.trim(),
       descricao: dados.descricao.trim(),
-      dataEvento: dados.dataEvento,
+      dataEvento: this._formatarDataEvento(dados.dataEventoData),
       perfilId: dados.perfilId,
     });
   }
@@ -167,8 +185,20 @@ export class FormAgendaComponent implements OnInit, OnChanges {
     this.formulario.reset({
       titulo: '',
       descricao: '',
-      dataEvento: '',
+      dataEventoData: null,
       perfilId: this.perfis[0]?.id ?? 0,
     });
+  }
+
+  private _formatarDataEvento(data: Date | null): string {
+    if (!data) {
+      return '';
+    }
+
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const dia = String(data.getDate()).padStart(2, '0');
+
+    return `${ano}-${mes}-${dia}`;
   }
 }
