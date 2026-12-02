@@ -52,24 +52,24 @@ export class FormAgendaComponent implements OnInit, OnChanges {
     perfilId: number;
   }>();
 
-  protected formulario: FormularioAgenda;
-
-  protected idiomaAtual = 'pt-BR';
+  protected formulario: FormGroup;
 
   private _idiomasSuportados = ['pt-BR', 'en'];
 
   constructor(
-    private _translate: TranslateService,
     private _form: FormBuilder,
     private _modalService: ModalService,
+    private readonly _translate: TranslateService,
   ) {
-    this.formulario = this._form.nonNullable.group({
-      titulo: ['', [Validators.required, Validators.minLength(3)]],
-      descricao: ['', [Validators.required]],
-      dataEvento: ['', [Validators.required]],
+    this.formulario = this._form.group({
+      titulo: [undefined, [Validators.required, Validators.minLength(3)]],
+      descricao: [undefined, [Validators.required]],
+      dataEvento: [undefined, [Validators.required]],
       perfilId: [0, [Validators.min(1)]],
     });
   }
+
+
 
   public ngOnInit(): void {
     this._definirIdiomaInicial();
@@ -123,18 +123,6 @@ export class FormAgendaComponent implements OnInit, OnChanges {
     });
   }
 
-  public onAlterarIdioma(idioma: string): void {
-    if (!this._idiomasSuportados.includes(idioma)) {
-      return;
-    }
-
-    this.idiomaAtual = idioma;
-
-    this._translate.use(idioma);
-
-    localStorage.setItem('idioma', idioma);
-  }
-
   protected obterErroTitulo(campo: AbstractControl): string | null {
     if (campo.hasError('required')) {
       return 'criarAgenda.titulo-obrigatorio';
@@ -159,16 +147,16 @@ export class FormAgendaComponent implements OnInit, OnChanges {
       idioma = idiomaNavegador;
     }
 
-    this.idiomaAtual = idioma;
     this._translate.use(idioma);
   }
 
   private _limparFormulario(): void {
     this.formulario.reset({
-      titulo: '',
-      descricao: '',
-      dataEvento: '',
+      titulo: undefined,
+      descricao: undefined,
+      dataEvento: undefined,
       perfilId: this.perfis[0]?.id ?? 0,
     });
   }
+
 }

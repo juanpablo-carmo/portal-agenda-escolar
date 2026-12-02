@@ -57,12 +57,12 @@
 
       <div class="grid min-w-0 gap-2">
         <label for="dataEvento" class="font-medium text-gray-700 dark:text-slate-200">
-          {{ 'criarAgenda.data-hora' | translate }} *
+          {{ 'criarAgenda.data' | translate }}
         </label>
 
         <input
           id="dataEvento"
-          type="datetime-local"
+          type="date"
           formControlName="dataEvento"
           [ngClass]="{
             'border-red-500 focus:ring-red-500':

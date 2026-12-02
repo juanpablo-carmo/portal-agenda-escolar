@@ -35,7 +35,7 @@
     "titulo-pagina": "New Schedule",
     "subtitulo": "Fill in the details to register a school event.",
     "titulo-formulario": "Meeting title",
-    "data-hora": "Date and time",
+    "data": "Date*",
     "descricao": "Description",
     "perfil": "Profile",
     "placeholder-titulo": "E.g.: Parents' meeting",

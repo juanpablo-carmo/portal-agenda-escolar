@@ -16,6 +16,13 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import { authInterceptor } from './auth/auth.interceptor';
 import { loadingInterceptor } from './core/interceptors/loading.interceptor';
+import { registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt';
+import localeEn from '@angular/common/locales/en';
+
+registerLocaleData(localePt);
+registerLocaleData(localeEn);
+
 
 export const appConfig: ApplicationConfig = {
   providers: [

@@ -35,7 +35,7 @@
     "titulo-pagina": "Nova Agenda",
     "subtitulo": "Preencha os dados para cadastrar um evento escolar.",
     "titulo-formulario": "Título da reunião",
-    "data-hora": "Data e hora",
+    "data": "Data*",
     "descricao": "Descrição",
     "perfil": "Perfil",
     "placeholder-titulo": "Ex.: Reunião de pais",
