@@ -1,17 +1,17 @@
 
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ModalConfig, ModalService } from '../../../core/services/modal.service';
+import { COMMONS_MODULES } from '../..';
 
 @Component({
   selector: 'app-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [COMMONS_MODULES],
   templateUrl: './modal.component.html'
 })
 export class ModalComponent {
-  public modal$: Observable<ModalConfig | null>;
+  protected modal$: Observable<ModalConfig | null>;
 
   constructor(
     private _modalService: ModalService

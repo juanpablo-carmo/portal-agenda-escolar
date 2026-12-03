@@ -3,7 +3,6 @@ import {
   EventEmitter,
   Input,
   Output,
-  OnInit,
   OnChanges,
   SimpleChanges,
   AnimationCallbackEvent,
@@ -32,7 +31,7 @@ export interface Perfil {
   imports: [COMMONS_MODULES, ReactiveFormsModule, TranslateDirective],
   templateUrl: './form-agenda.component.html',
 })
-export class FormAgendaComponent implements OnInit, OnChanges {
+export class FormAgendaComponent implements OnChanges {
   @Input() public perfis: Perfil[] = [];
   @Input() public salvando = false;
   @Input() public mensagem = '';
@@ -44,28 +43,23 @@ export class FormAgendaComponent implements OnInit, OnChanges {
     perfilId: number;
   }>();
 
-  public formulario: FormGroup;
-
-  protected idiomaAtual = 'pt-BR';
+  protected formulario: FormGroup;
 
   private _idiomasSuportados = ['pt-BR', 'en'];
 
-constructor(
-  private _translate: TranslateService,
-  private _form: FormBuilder,
-  private _modalService: ModalService,
-) {
-  this.formulario = this._form.group({
-    titulo: ['', [Validators.required, Validators.minLength(3)]],
-    descricao: ['', [Validators.required]],
-    dataEvento: ['', [Validators.required]],
-    perfilId: [0, [Validators.min(1)]],
-  });
-}
-
-  public ngOnInit(): void {
-    this._definirIdiomaInicial();
+  constructor(
+    private _form: FormBuilder,
+    private _modalService: ModalService,
+    private readonly _translate: TranslateService,
+  ) {
+    this.formulario = this._form.group({
+      titulo: [undefined, [Validators.required, Validators.minLength(3)]],
+      descricao: [undefined, [Validators.required]],
+      dataEvento: [undefined, [Validators.required]],
+      perfilId: [0, [Validators.min(1)]],
+    });
   }
+
 
   public ngOnChanges(changes: SimpleChanges): void {
     if (changes['perfis'] && this.perfis.length > 0) {
@@ -78,24 +72,14 @@ constructor(
       }
     }
 
-    if (changes['mensagem'] && this.mensagem === 'Salvo com sucesso!') {
-      this._limparFormulario();
+    if (changes['mensagem'] && this.mensagem === this._translate.instant('criarAgenda.agenda-sucess')) {
+      this.formulario.reset({
+        perfilId: this.formulario.value.perfilId,
+      });
     }
   }
 
-  public onObterErroTitulo(campo: AbstractControl): string | null {
-    if (campo.hasError('required')) {
-      return 'criarAgenda.titulo-obrigatorio';
-    }
-
-    if (campo.hasError('minlength')) {
-      return 'criarAgenda.titulo-minimo';
-    }
-
-    return null;
-  }
-
-  public animateForm(event: AnimationCallbackEvent): void {
+  public onAnimateForm(event: AnimationCallbackEvent): void {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
@@ -127,40 +111,17 @@ constructor(
     });
   }
 
-  public onAlterarIdioma(idioma: string): void {
-    if (!this._idiomasSuportados.includes(idioma)) {
-      return;
+  protected obterErroTitulo(campo: AbstractControl): string | null {
+    if (campo.hasError('required')) {
+      return 'criarAgenda.titulo-obrigatorio';
     }
 
-    this.idiomaAtual = idioma;
-
-    this._translate.use(idioma);
-
-    localStorage.setItem('idioma', idioma);
-  }
-
-  private _definirIdiomaInicial(): void {
-    const idiomaSalvo = localStorage.getItem('idioma');
-    const idiomaNavegador = navigator.language.split('-')[0];
-
-    let idioma = 'pt-BR';
-
-    if (idiomaSalvo && this._idiomasSuportados.includes(idiomaSalvo)) {
-      idioma = idiomaSalvo;
-    } else if (this._idiomasSuportados.includes(idiomaNavegador)) {
-      idioma = idiomaNavegador;
+    if (campo.hasError('minlength')) {
+      return 'criarAgenda.titulo-minimo';
     }
 
-    this.idiomaAtual = idioma;
-    this._translate.use(idioma);
+    return null;
   }
 
-  private _limparFormulario(): void {
-    this.formulario.reset({
-      titulo: '',
-      descricao: '',
-      dataEvento: '',
-      perfilId: this.perfis[0]?.id ?? 0,
-    });
-  }
+
 }

@@ -1,5 +1,5 @@
 <section
-  class="flex max-h-[90vh] w-[800px] max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-800"
+  class="flex w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-800  m-4 md:m-0 max-h-[80vh] max-w-[90vw] md:max-w-[90vw] md:max-h-[90vh] lg:max-h-[90vh] lg:w-200"
   role="dialog"
   aria-modal="true"
   aria-labelledby="resposta-modal-titulo"
@@ -28,7 +28,7 @@
     <form [formGroup]="formulario" class="space-y-4" (ngSubmit)="onEnviarResposta()">
       <div>
         <label for="nomeAluno" class="mb-1 block font-medium text-gray-800 dark:text-slate-200">
-          {{ 'enviarResposta.nome-aluno' | translate }} *
+          {{ 'enviarResposta.nome-aluno' | translate }}
         </label>
         <input
           id="nomeAluno"
@@ -91,7 +91,7 @@
         <label
           id="arquivo-botao"
           for="arquivo"
-          class="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border border-gray-300 transition hover:bg-gray-100 focus-within:outline focus-within:outline-2 dark:border-slate-600 dark:hover:bg-slate-700"
+          class="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border border-gray-300 transition hover:bg-gray-100 focus-within:outline-2 dark:border-slate-600 dark:hover:bg-slate-700"
         >
           <svg-icon src="assets/icons/icon-upload-fine.svg" class="size-5 text-indigo-800" aria-hidden="true"></svg-icon>
           <span class="sr-only">{{ 'AGENDA_LIST.REPLY_FORM.CHOOSE_FILE' | translate }}</span>
@@ -124,7 +124,7 @@
       </p>
     </form>
 
-    <section *ngIf="data.podeConsultarRespostas" class="mt-6 border-t border-gray-200 pt-5 dark:border-slate-700">
+    <section *ngIf="podeConsultarRespostas" class="mt-6 border-t border-gray-200 pt-5 dark:border-slate-700">
       <h3 class="text-lg font-bold text-gray-900 dark:text-white">
         {{ 'enviarResposta.respostas-enviadas' | translate }}
       </h3>
@@ -140,7 +140,7 @@
           <p class="wrap-break-word"><strong>{{ 'enviarResposta.comentario' | translate }}:</strong> {{ resposta.comentario || 'Sem comentário.' }}</p>
           <p class="wrap-break-word"><strong>{{ 'enviarResposta.arquivo-selecionado' | translate }}:</strong> {{ resposta.arquivo_path || 'Nenhum arquivo anexado.' }}</p>
           <small class="block wrap-break-word text-gray-500 dark:text-slate-400">
-            {{ 'enviarResposta.resposta-enviada-em' | translate: { data: (resposta.created_at | date: data.formatoData) } }}
+            {{ 'enviarResposta.resposta-enviada-em' | translate: { data: (resposta.created_at | date: 'shortDate' ) } }}
           </small>
         </article>
       </div>

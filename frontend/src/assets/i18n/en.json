@@ -35,7 +35,7 @@
     "titulo-pagina": "New Schedule",
     "subtitulo": "Fill in the details to register a school event.",
     "titulo-formulario": "Meeting title",
-    "data-hora": "Date and time",
+    "data": "Date*",
     "descricao": "Description",
     "perfil": "Profile",
     "placeholder-titulo": "E.g.: Parents' meeting",
@@ -81,7 +81,11 @@
     "nome-obrigatorio": "The student's name is required.",
     "comentario-obrigatorio": "The comment is required.",
     "nome-minimo": "The name must have at least 3 characters.",
-    "comentario-minimo": "The comment must have at least 3 characters."
+    "comentario-minimo": "The comment must have at least 3 characters.",
+    "resposta-enviada": "Response sent successfully!",
+    "erro-envio": "Error sending response:",
+    "tamanho-arquivo": "Please check the filled fields and the file size (maximum 10 MB).",
+    "erro-nao-enviado": "Could not send the response. Please try again."
   },
   "AGENDA_LIST": {
     "REPLY_FORM": {
@@ -89,13 +93,13 @@
     }
   },
   "permissoes": {
-    "titulo":"User permissions",
-    "descricao":"Approve new accounts and choose each person's access level.",
-    "contas-cadastradas":"Registered accounts",
-    "aguardando":"Awaiting approval",
-    "administradores":"Administrators",
-    "conta-criada":"Account created in",
-    "permissao":"Permission",
+    "titulo": "User permissions",
+    "descricao": "Approve new accounts and choose each person's access level.",
+    "contas-cadastradas": "Registered accounts",
+    "aguardando": "Awaiting approval",
+    "administradores": "Administrators",
+    "conta-criada": "Account created in",
+    "permissao": "Permission",
     "atualizar": "Update list",
     "carregando": "Loading users…",
     "nenhuma-conta": "No accounts have been registered.",
@@ -114,5 +118,11 @@
       "editor": "Editor",
       "administrador": "Administrator"
     }
-}
+  },
+  "modal": {
+    "titulo": "Delete schedule?",
+    "mensagem": "This action cannot be undone.",
+    "textoConfirmar": "Delete",
+    "textoCancelar": "Cancel"
+  }
 }

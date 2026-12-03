@@ -13,12 +13,12 @@ import { forkJoin } from 'rxjs';
   templateUrl: './layout.component.html',
 })
 export class LayoutComponent {
-  itemAtivo: number = 1;
+  protected itemAtivo = 1;
 
   constructor(
     private _translate: TranslateService,
-    public router: Router,
-    private readonly auth: AuthService,
+    protected router: Router,
+    private readonly _auth: AuthService,
     private _dialog: Dialog,
   ) {
     const idiomaSalvo = localStorage.getItem('idioma') || 'pt-BR';
@@ -28,12 +28,12 @@ export class LayoutComponent {
     this._translate.use(idiomaSalvo);
   }
 
-  public get podeEditarAgendas(): boolean {
-    return this.auth.user?.role === 'editor' || this.auth.user?.role === 'administrador';
+  protected get podeEditarAgendas(): boolean {
+    return this._auth.user?.role === 'editor' || this._auth.user?.role === 'administrador';
   }
 
-  public get isAdministrador(): boolean {
-    return this.auth.user?.role === 'administrador';
+  protected get isAdministrador(): boolean {
+    return this._auth.user?.role === 'administrador';
   }
 
   public onSelecionarIdioma(item: number, idioma: string): void {

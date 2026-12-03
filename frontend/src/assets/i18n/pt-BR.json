@@ -35,7 +35,7 @@
     "titulo-pagina": "Nova Agenda",
     "subtitulo": "Preencha os dados para cadastrar um evento escolar.",
     "titulo-formulario": "Título da reunião",
-    "data-hora": "Data e hora",
+    "data": "Data",
     "descricao": "Descrição",
     "perfil": "Perfil",
     "placeholder-titulo": "Ex.: Reunião de pais",
@@ -81,7 +81,11 @@
     "nome-obrigatorio": "O nome do aluno é obrigatório.",
     "comentario-obrigatorio": "O comentário é obrigatório.",
     "nome-minimo": "O nome deve ter pelo menos 3 caracteres.",
-    "comentario-minimo": "O comentario deve ter pelo menos 3 caracteres."
+    "comentario-minimo": "O comentario deve ter pelo menos 3 caracteres.",
+    "resposta-enviada": "Resposta enviada com sucesso!",
+    "erro-envio": "Erro ao enviar resposta:",
+    "tamanho-arquivo": "Confira os campos preenchidos e o tamanho do arquivo (máximo 10 MB).",
+    "erro-nao-enviado": "Não foi possível enviar a resposta. Tente novamente."
   },
   "permissoes": {
     "titulo":"Permissões de usuários",
@@ -103,6 +107,7 @@
     "descricao-leitor": "Pode ver agendas e responder, mas não pode ver respostas de outras pessoas.",
     "descricao-editor": "Pode criar agendas, consultar todas as respostas e responder.",
     "descricao-administrador": "Pode gerenciar permissões, agendas, respostas e relatórios.",
+
     "roles": {
       "pendente": "Pendente",
       "leitor": "Leitor",
@@ -115,5 +120,13 @@
     "REPLY_FORM": {
       "CHOOSE_FILE": "Escolher arquivo"
     }
+  },
+
+  "modal": {
+    "titulo":"Excluir registro?",
+    "mensagem":"Essa ação não poderá ser desfeita.",
+    "textoConfirmar":"Excluir",
+    "textoCancelar":"Cancelar"
   }
+
 }

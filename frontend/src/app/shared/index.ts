@@ -3,6 +3,8 @@ import { FormsModule } from "@angular/forms";
 import { RouterModule, RouterOutlet } from "@angular/router";
 import { AngularSvgIconModule } from "angular-svg-icon";
 import { TranslatePipe } from "@ngx-translate/core";
+import { DatePipe } from "./componets/pipes/date.pipe";
+
 
 
 
@@ -12,5 +14,6 @@ export const COMMONS_MODULES = [
   RouterModule,
   FormsModule,
   AngularSvgIconModule,
-  TranslatePipe
+  TranslatePipe,
+  DatePipe
 ];

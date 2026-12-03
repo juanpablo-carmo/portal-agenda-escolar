@@ -9,48 +9,50 @@ import { AuthService } from '../../../auth/auth.service';
   templateUrl: './perfil.component.html',
 })
 export class PerfilComponent implements OnInit {
-  private readonly auth = inject(AuthService);
-  perfilAberto = false;
-  abaAtiva = 'perfil';
-  modoEscuro = false;
 
-  get nomeUsuario(): string {
-    return this.auth.user?.name ?? 'Usuário';
+  protected perfilAberto = false;
+  protected abaAtiva = 'perfil';
+  protected modoEscuro = false;
+
+  private readonly _auth = inject(AuthService);
+
+  protected get nomeUsuario(): string {
+    return this._auth.user?.name ?? 'Usuário';
   }
 
-  get emailUsuario(): string {
-    return this.auth.user?.email ?? '';
+  protected get emailUsuario(): string {
+    return this._auth.user?.email ?? '';
   }
 
-  get avatarUsuario(): string {
+  protected get avatarUsuario(): string {
     return 'assets/images/empty-avatar.png';
   }
 
-  get roleUsuario(): string {
-    return this.auth.user?.role ?? '';
+  protected get roleUsuario(): string {
+    return this._auth.user?.role ?? '';
   }
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     this.modoEscuro = localStorage.getItem('tema') === 'escuro';
     document.documentElement.classList.toggle('dark', this.modoEscuro);
   }
 
-  onAlternarTema(): void {
+  public onAlternarTema(): void {
     this.modoEscuro = !this.modoEscuro;
     document.documentElement.classList.toggle('dark', this.modoEscuro);
     localStorage.setItem('tema', this.modoEscuro ? 'escuro' : 'claro');
   }
 
-  onAlternarPerfil(): void {
+  public onAlternarPerfil(): void {
     this.perfilAberto = !this.perfilAberto;
   }
 
-  onSelecionarAba(aba: string): void {
+  public onSelecionarAba(aba: string): void {
     this.abaAtiva = aba;
   }
 
-  onSair(): void {
+  public onSair(): void {
     this.perfilAberto = false;
-    this.auth.logout();
+    this._auth.logout();
   }
 }

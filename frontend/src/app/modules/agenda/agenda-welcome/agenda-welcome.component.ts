@@ -10,21 +10,23 @@ import { Router } from '@angular/router';
 export class AgendaWelcomeComponent implements OnInit, OnDestroy {
   protected isLeaving = false;
 
-  private readonly router = inject(Router);
-  private timeout: ReturnType<typeof setTimeout> | undefined;
+  private readonly _router = inject(Router);
+  private _timeoutSaida: ReturnType<typeof setTimeout> | undefined;
+  private _timeoutNavegacao: ReturnType<typeof setTimeout> | undefined;
 
   public ngOnInit(): void {
-    this.timeout = setTimeout(() => {
+    this._timeoutSaida = setTimeout(() => {
       this.isLeaving = true;
 
-      setTimeout(() => {
-        this.router.navigate(['/create']);
+      this._timeoutNavegacao = setTimeout(() => {
+        this._router.navigate(['/create']);
       }, 600);
 
     }, 2000);
   }
 
   public ngOnDestroy(): void {
-    clearTimeout(this.timeout);
+    clearTimeout(this._timeoutSaida);
+    clearTimeout(this._timeoutNavegacao);
   }
 }

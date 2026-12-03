@@ -20,7 +20,7 @@ import { ModalComponent } from './shared/componets/modal/modal.component';
 })
 export class App {
   constructor(
-    public loading: LoadingService,
+    protected loading: LoadingService,
     private _router: Router,
   ) {
     afterNextRender(() => this.loading.onInitialRenderCompleted());

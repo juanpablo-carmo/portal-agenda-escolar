@@ -6,7 +6,7 @@
       [canDelete]="isAdministrador"
       [carregando]="carregando"
       [erro]="erro"
-      (animate.enter)="animateForm($event)"
+      (animate.enter)="onAnimateForm($event)"
       (selecionar)="onSelecionarAgenda($event)"
       (excluir)="onExcluir($event.id)"
     ></app-list-agenda>

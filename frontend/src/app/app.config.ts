@@ -16,6 +16,14 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import { authInterceptor } from './auth/auth.interceptor';
 import { loadingInterceptor } from './core/interceptors/loading.interceptor';
+import { registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt';
+import localeEn from '@angular/common/locales/en';
+
+
+registerLocaleData(localePt, 'pt-BR');
+registerLocaleData(localeEn, 'en');
+
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -28,7 +36,7 @@ export const appConfig: ApplicationConfig = {
     provideTranslateService({
       loader: provideTranslateHttpLoader({
         prefix: './assets/i18n/',
-        suffix: '.json'
+        suffix: `.json?t=${new Date().getTime()}`,
       }),
       lang: 'pt-BR',
       fallbackLang: 'pt-BR'

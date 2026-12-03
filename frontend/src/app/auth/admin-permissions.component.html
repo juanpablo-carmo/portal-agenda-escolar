@@ -7,7 +7,7 @@
     </div>
     <button
       type="button"
-      (click)="carregarUsuarios()"
+      (click)="onCarregarUsuarios()"
       [disabled]="loading || salvandoAlteracoes"
       class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-700"
     >
@@ -65,7 +65,7 @@
           class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-2 focus:outline-indigo-500 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
           [(ngModel)]="user.role"
           [disabled]="user.saving || salvandoAlteracoes"
-          (ngModelChange)="alterarPerfil(user, $event)"
+          (ngModelChange)="onAlterarPerfil(user, $event)"
         >
           <option *ngFor="let role of roles" [value]="role.value">{{ ('permissoes.roles.' + role.value) | translate }}</option>
         </select>

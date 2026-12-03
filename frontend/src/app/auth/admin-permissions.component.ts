@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { COMMONS_MODULES } from '../shared';
@@ -23,40 +23,40 @@ interface PermissionUser {
   templateUrl: './admin-permissions.component.html',
 })
 export class AdminPermissionsComponent implements OnInit {
-  itemAtivo: number = 1;
-  public users: PermissionUser[] = [];
-  public loading = true;
-  public error = '';
-  public statusMessage = '';
-  private savesInFlight = 0;
-  public readonly roles: { value: UserRole }[] = [
+  protected itemAtivo = 1;
+  protected users: PermissionUser[] = [];
+  protected loading = true;
+  protected error = '';
+  protected statusMessage = '';
+  protected readonly roles: { value: UserRole }[] = [
     { value: 'pendente' },
     { value: 'leitor' },
     { value: 'editor' },
     { value: 'administrador' },
   ];
 
-  public get formatoDataCadastro(): string {
-    return this._translate.currentLang() === 'en' ? 'MM/dd/yyyy' : 'dd/MM/yyyy';
-  }
-
-  public get salvandoAlteracoes(): boolean {
-    return this.savesInFlight > 0;
-  }
+  private _savesInFlight = 0;
 
   constructor(
-    private readonly http: HttpClient,
+    private readonly _http: HttpClient,
     private _translate: TranslateService,
   ) {
     const idiomaSalvo = localStorage.getItem('idioma') || 'pt-BR';
 
     this.itemAtivo = idiomaSalvo === 'pt-BR' ? 1 : 2;
-
     this._translate.use(idiomaSalvo);
   }
 
+  protected get formatoDataCadastro(): string {
+    return this._translate.currentLang() === 'en' ? 'MM/dd/yyyy' : 'dd/MM/yyyy';
+  }
+
+  protected get salvandoAlteracoes(): boolean {
+    return this._savesInFlight > 0;
+  }
+
   public ngOnInit(): void {
-    this.carregarUsuarios();
+    this._carregarUsuarios();
   }
 
   public onSelecionarIdioma(item: number, idioma: string): void {
@@ -70,25 +70,11 @@ export class AdminPermissionsComponent implements OnInit {
     localStorage.setItem('idioma', idioma);
   }
 
-
-  public carregarUsuarios(): void {
-    if (this.salvandoAlteracoes) return;
-
-    this.loading = true;
-    this.error = '';
-    this.http.get<PermissionUser[]>('http://localhost:8000/api/auth/users').subscribe({
-      next: (users) => {
-        this.users = users.map((user) => ({ ...user, savedRole: user.role }));
-        this.loading = false;
-      },
-      error: () => {
-        this.error = this._translate.instant('permissoes.erro-carregar');
-        this.loading = false;
-      },
-    });
+  public onCarregarUsuarios(): void {
+    this._carregarUsuarios();
   }
 
-  public alterarPerfil(user: PermissionUser, newRole: UserRole): void {
+  public onAlterarPerfil(user: PermissionUser, newRole: UserRole): void {
     if (this.salvandoAlteracoes) return;
 
     if (!this.roles.some((role) => role.value === newRole)) {
@@ -101,9 +87,9 @@ export class AdminPermissionsComponent implements OnInit {
     user.error = '';
     this.error = '';
     this.statusMessage = '';
-    this.savesInFlight++;
+    this._savesInFlight++;
 
-    this.http
+    this._http
       .patch<PermissionUser>(`http://localhost:8000/api/auth/users/${user.id}/role`, {
         role: newRole,
       })
@@ -112,15 +98,16 @@ export class AdminPermissionsComponent implements OnInit {
           user.role = updatedUser.role;
           user.savedRole = updatedUser.role;
           user.saving = false;
-          this.savesInFlight--;
+          this._savesInFlight--;
           this.statusMessage = this._translate.instant('permissoes.salvo', {
             name: updatedUser.name,
           });
-          this.carregarUsuarios();
+          this._carregarUsuarios();
         },
-        error: (response) => {
+        error: (response: HttpErrorResponse) => {
           user.role = oldRole;
-          const apiMessage: string = response.error?.message ?? '';
+          const apiMessage =
+            typeof response.error?.message === 'string' ? response.error.message : '';
           if (apiMessage.includes('remover sua própria')) {
             user.error = this._translate.instant('permissoes.manter-proprio-administrador');
           } else if (apiMessage.includes('pelo menos um administrador')) {
@@ -129,12 +116,29 @@ export class AdminPermissionsComponent implements OnInit {
             user.error = this._translate.instant('permissoes.erro-alterar');
           }
           user.saving = false;
-          this.savesInFlight--;
+          this._savesInFlight--;
         },
       });
   }
 
-  public contarRole(role: UserRole): number {
+  protected contarRole(role: UserRole): number {
     return this.users.filter((user) => user.role === role).length;
+  }
+
+  private _carregarUsuarios(): void {
+    if (this.salvandoAlteracoes) return;
+
+    this.loading = true;
+    this.error = '';
+    this._http.get<PermissionUser[]>('http://localhost:8000/api/auth/users').subscribe({
+      next: (users) => {
+        this.users = users.map((user) => ({ ...user, savedRole: user.role }));
+        this.loading = false;
+      },
+      error: () => {
+        this.error = this._translate.instant('permissoes.erro-carregar');
+        this.loading = false;
+      },
+    });
   }
 }

@@ -45,69 +45,10 @@ declare global {
   templateUrl: './google-login.component.html',
 })
 export class GoogleLoginComponent implements OnInit, OnDestroy {
-  public carregando = true;
-  public erro = '';
-  public animacaoConcluida = false;
-  private _googleCodeClient: GoogleCodeClient | null = null;
-  private _clientId: string | null = null;
-  private _returnUrl = '/';
-
-  constructor(
-    private readonly auth: AuthService,
-    private readonly route: ActivatedRoute,
-    private readonly router: Router,
-    private readonly zone: NgZone,
-  ) {}
-
-  public ngOnInit(): void {
-    const requestedReturnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-
-    if (requestedReturnUrl?.startsWith('/') && !requestedReturnUrl.startsWith('//')) {
-      this._returnUrl = requestedReturnUrl;
-    }
-
-    if (this.auth.isAuthenticated) {
-      void this.router.navigateByUrl(this._returnUrl);
-      return;
-    }
-
-    this._iniciarTrocaDicas();
-
-    this.auth.getGoogleConfig().subscribe({
-      next: ({ clientId }) => {
-        if (!clientId) {
-          this.erro = 'O login do Google ainda não está configurado no servidor.';
-          this.carregando = false;
-          return;
-        }
-
-        this._clientId = clientId;
-        this._inicializarGoogle();
-      },
-      error: () => {
-        this.erro = 'Não foi possível conectar ao servidor de autenticação.';
-        this.carregando = false;
-      },
-    });
-    setTimeout(() => {
-      this.animacaoConcluida = true;
-    }, 50);
-  }
-
-  public ngOnDestroy(): void {
-    if (this._intervaloDicas) {
-      clearInterval(this._intervaloDicas);
-    }
-    if (this._timeoutSaidaDica) clearTimeout(this._timeoutSaidaDica);
-    if (this._timeoutEntradaDica) clearTimeout(this._timeoutEntradaDica);
-  }
-
-  public onAcessarComGoogle(): void {
-    this.erro = '';
-    this._googleCodeClient?.requestCode();
-  }
-
-  public dicas: Dica[] = [
+  protected carregando = true;
+  protected erro = '';
+  protected animacaoConcluida = false;
+  protected dicas: Dica[] = [
     {
       titulo: 'Organize suas agendas',
       mensagem: 'Acompanhe os eventos escolares de maneira simples e organizada.',
@@ -130,14 +71,73 @@ export class GoogleLoginComponent implements OnInit, OnDestroy {
       icone: 4,
     },
   ];
+  protected dicaAtual = 0;
+  protected estadoDica: 'visivel' | 'saindo' | 'preparandoEntrada' | 'entrando' = 'visivel';
 
-  public dicaAtual = 0;
-  public estadoDica: 'visivel' | 'saindo' | 'preparandoEntrada' | 'entrando' = 'visivel';
+  private _googleCodeClient: GoogleCodeClient | null = null;
+  private _clientId: string | null = null;
+  private _returnUrl = '/';
   private _intervaloDicas: ReturnType<typeof setInterval> | null = null;
   private _timeoutSaidaDica: ReturnType<typeof setTimeout> | null = null;
   private _timeoutEntradaDica: ReturnType<typeof setTimeout> | null = null;
+  private _timeoutAnimacao: ReturnType<typeof setTimeout> | null = null;
 
+  constructor(
+    private readonly _auth: AuthService,
+    private readonly _route: ActivatedRoute,
+    private readonly _router: Router,
+    private readonly _zone: NgZone,
+  ) {}
 
+  public ngOnInit(): void {
+    const requestedReturnUrl = this._route.snapshot.queryParamMap.get('returnUrl');
+
+    if (requestedReturnUrl?.startsWith('/') && !requestedReturnUrl.startsWith('//')) {
+      this._returnUrl = requestedReturnUrl;
+    }
+
+    if (this._auth.isAuthenticated) {
+      void this._router.navigateByUrl(this._returnUrl);
+      return;
+    }
+
+    this._iniciarTrocaDicas();
+
+    this._auth.getGoogleConfig().subscribe({
+      next: ({ clientId }) => {
+        if (!clientId) {
+          this.erro = 'O login do Google ainda não está configurado no servidor.';
+          this.carregando = false;
+          return;
+        }
+
+        this._clientId = clientId;
+        this._inicializarGoogle();
+      },
+      error: () => {
+        this.erro = 'Não foi possível conectar ao servidor de autenticação.';
+        this.carregando = false;
+      },
+    });
+    this._timeoutAnimacao = setTimeout(() => {
+      this.animacaoConcluida = true;
+      this._timeoutAnimacao = null;
+    }, 50);
+  }
+
+  public ngOnDestroy(): void {
+    if (this._intervaloDicas) {
+      clearInterval(this._intervaloDicas);
+    }
+    if (this._timeoutSaidaDica) clearTimeout(this._timeoutSaidaDica);
+    if (this._timeoutEntradaDica) clearTimeout(this._timeoutEntradaDica);
+    if (this._timeoutAnimacao) clearTimeout(this._timeoutAnimacao);
+  }
+
+  public onAcessarComGoogle(): void {
+    this.erro = '';
+    this._googleCodeClient?.requestCode();
+  }
 
   private _iniciarTrocaDicas(): void {
     this._intervaloDicas = setInterval(() => {
@@ -175,7 +175,7 @@ export class GoogleLoginComponent implements OnInit, OnDestroy {
           ux_mode: 'popup',
           select_account: true,
           callback: (response) => {
-            this.zone.run(() => {
+            this._zone.run(() => {
               if (!response.code) {
                 this.erro = 'Não foi possível obter a autorização do Google.';
                 this.carregando = false;
@@ -225,8 +225,8 @@ export class GoogleLoginComponent implements OnInit, OnDestroy {
     this.erro = '';
     this.carregando = true;
 
-    this.auth.loginWithGoogle(code).subscribe({
-      next: () => void this.router.navigateByUrl(this._returnUrl),
+    this._auth.loginWithGoogle(code).subscribe({
+      next: () => void this._router.navigateByUrl(this._returnUrl),
       error: (error) => {
         this.erro =
           error.status === 503

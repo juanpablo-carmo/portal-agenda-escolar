@@ -1,6 +1,6 @@
 <div class="px-4 py-2 sm:px-3 lg:px-3">
   <section
-    (animate.enter)="animateForm($event)"
+    (animate.enter)="onAnimateForm($event)"
     class="min-w-0 rounded-xl inset-shadow-sm inset-shadow-black/20 bg-white p-4 shadow-sm sm:p-6 dark:bg-slate-800 dark:inset-shadow-white/15"
   >
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -47,7 +47,7 @@
         <p
           *ngIf="
             formulario.controls['titulo'].touched &&
-            onObterErroTitulo(formulario.controls['titulo']) as erro
+            obterErroTitulo(formulario.controls['titulo']) as erro
           "
           class="text-sm text-red-600 dark:text-red-400"
         >
@@ -57,12 +57,12 @@
 
       <div class="grid min-w-0 gap-2">
         <label for="dataEvento" class="font-medium text-gray-700 dark:text-slate-200">
-          {{ 'criarAgenda.data-hora' | translate }} *
+          {{ 'criarAgenda.data' | translate }}
         </label>
 
         <input
           id="dataEvento"
-          type="datetime-local"
+          type="date"
           formControlName="dataEvento"
           [ngClass]="{
             'border-red-500 focus:ring-red-500':
