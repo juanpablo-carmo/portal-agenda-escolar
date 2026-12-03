@@ -87,7 +87,6 @@ export class AgendaCreateComponent implements OnInit {
       error: (erro) => {
         console.error('Erro ao buscar perfis:', erro);
         this.mensagem = 'Não foi possível carregar os perfis.';
-        this.mensagemErro = true;
         this._cdr.markForCheck();
       },
     });

@@ -3,7 +3,6 @@ import {
   EventEmitter,
   Input,
   Output,
-  OnInit,
   OnChanges,
   SimpleChanges,
   AnimationCallbackEvent,
@@ -54,7 +53,7 @@ type FormularioAgenda = FormGroup<{
   providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }],
   templateUrl: './form-agenda.component.html',
 })
-export class FormAgendaComponent implements OnInit, OnChanges {
+export class FormAgendaComponent implements OnChanges {
   @Input() public perfis: Perfil[] = [];
   @Input() public salvando = false;
   @Input() public mensagem = '';
@@ -67,28 +66,23 @@ export class FormAgendaComponent implements OnInit, OnChanges {
     perfilId: number;
   }>();
 
-  protected formulario: FormularioAgenda;
-
-  protected idiomaAtual = 'pt-BR';
+  protected formulario: FormGroup;
 
   private _idiomasSuportados = ['pt-BR', 'en'];
 
   constructor(
-    private _translate: TranslateService,
     private _form: FormBuilder,
     private _modalService: ModalService,
+    private readonly _translate: TranslateService,
   ) {
-    this.formulario = this._form.nonNullable.group({
-      titulo: ['', [Validators.required, Validators.minLength(3)]],
-      descricao: ['', [Validators.required]],
-      dataEventoData: new FormControl<Date | null>(null, [Validators.required]),
+    this.formulario = this._form.group({
+      titulo: [undefined, [Validators.required, Validators.minLength(3)]],
+      descricao: [undefined, [Validators.required]],
+      dataEvento: [undefined, [Validators.required]],
       perfilId: [0, [Validators.min(1)]],
     });
   }
 
-  public ngOnInit(): void {
-    this._definirIdiomaInicial();
-  }
 
   public ngOnChanges(changes: SimpleChanges): void {
     if (changes['perfis'] && this.perfis.length > 0) {
@@ -101,11 +95,10 @@ export class FormAgendaComponent implements OnInit, OnChanges {
       }
     }
 
-    if (
-      changes['mensagem'] &&
-      this.mensagem === this._translate.instant('criarAgenda.agenda-sucess')
-    ) {
-      this._limparFormulario();
+    if (changes['mensagem'] && this.mensagem === this._translate.instant('criarAgenda.agenda-sucess')) {
+      this.formulario.reset({
+        perfilId: this.formulario.value.perfilId,
+      });
     }
   }
 
@@ -141,18 +134,6 @@ export class FormAgendaComponent implements OnInit, OnChanges {
     });
   }
 
-  public onAlterarIdioma(idioma: string): void {
-    if (!this._idiomasSuportados.includes(idioma)) {
-      return;
-    }
-
-    this.idiomaAtual = idioma;
-
-    this._translate.use(idioma);
-
-    localStorage.setItem('idioma', idioma);
-  }
-
   protected obterErroTitulo(campo: AbstractControl): string | null {
     if (campo.hasError('required')) {
       return 'criarAgenda.titulo-obrigatorio';
@@ -165,40 +146,5 @@ export class FormAgendaComponent implements OnInit, OnChanges {
     return null;
   }
 
-  private _definirIdiomaInicial(): void {
-    const idiomaSalvo = localStorage.getItem('idioma');
-    const idiomaNavegador = navigator.language.split('-')[0];
 
-    let idioma = 'pt-BR';
-
-    if (idiomaSalvo && this._idiomasSuportados.includes(idiomaSalvo)) {
-      idioma = idiomaSalvo;
-    } else if (this._idiomasSuportados.includes(idiomaNavegador)) {
-      idioma = idiomaNavegador;
-    }
-
-    this.idiomaAtual = idioma;
-    this._translate.use(idioma);
-  }
-
-  private _limparFormulario(): void {
-    this.formulario.reset({
-      titulo: '',
-      descricao: '',
-      dataEventoData: null,
-      perfilId: this.perfis[0]?.id ?? 0,
-    });
-  }
-
-  private _formatarDataEvento(data: Date | null): string {
-    if (!data) {
-      return '';
-    }
-
-    const ano = data.getFullYear();
-    const mes = String(data.getMonth() + 1).padStart(2, '0');
-    const dia = String(data.getDate()).padStart(2, '0');
-
-    return `${ano}-${mes}-${dia}`;
-  }
 }

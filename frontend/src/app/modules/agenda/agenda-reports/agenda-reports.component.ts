@@ -45,7 +45,7 @@ export class AgendaReportsComponent implements OnDestroy {
     ).subscribe({
       next: (resposta) => {
         this.mensagemRelatorio = this._translate.instant('agendaReports.solicitado');
-        this._acompanharRelatorio(resposta.id);
+        this.acompanharRelatorio(resposta.id);
       },
       error: (erro) => {
         console.error('Erro ao solicitar relatório:', erro);
@@ -65,7 +65,7 @@ export class AgendaReportsComponent implements OnDestroy {
     event.target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' });
   }
 
-  private _acompanharRelatorio(id: string): void {
+  private acompanharRelatorio(id: string): void {
     this._pollingSubscription?.unsubscribe();
 
     this._pollingSubscription = interval(2000)
@@ -79,7 +79,7 @@ export class AgendaReportsComponent implements OnDestroy {
         next: (resposta) => {
           if (resposta.status === 'concluido') {
             this._pollingSubscription?.unsubscribe();
-            this._baixarRelatorio(id);
+            this.baixarRelatorio(id);
           }
 
           if (resposta.status === 'erro') {
@@ -101,7 +101,7 @@ export class AgendaReportsComponent implements OnDestroy {
       });
   }
 
-  private _baixarRelatorio(id: string): void {
+  private baixarRelatorio(id: string): void {
     this._downloadSubscription = this._http.get(
       `http://localhost:8000/api/relatorios/resumo-dsa/${id}/download`,
       { responseType: 'blob' },
