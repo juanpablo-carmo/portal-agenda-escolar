@@ -15,7 +15,8 @@ import {
 } from '../components/answer-agenda/answer-agenda.component';
 import { Agenda, ListAgendaComponent } from '../components/agenda-list/list-agenda.component';
 import { ModalService } from '../../../core/services/modal.service';
-
+import { TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 @Component({
   standalone: true,
   imports: [COMMONS_MODULES, ListAgendaComponent],
@@ -30,12 +31,12 @@ export class AgendaListComponent implements OnInit {
 
   private readonly _auth = inject(AuthService);
   private readonly _changeDetector = inject(ChangeDetectorRef);
-  private _respostaDialogRef: DialogRef<void, AnswerAgendaComponent> | null = null;
 
   constructor(
     private readonly _http: HttpClient,
     private readonly _dialog: Dialog,
     private readonly _modalService: ModalService,
+    private readonly _translate: TranslateService,
   ) {}
 
   protected get isAdministrador(): boolean {
@@ -58,22 +59,19 @@ export class AgendaListComponent implements OnInit {
   }
 
   public onSelecionarAgenda(agendaId: number): void {
-    this._respostaDialogRef?.close();
-
     this.agendaSelecionadaId = agendaId;
-    this._abrirModalResposta(agendaId);
+    this.abrirModalResposta(agendaId);
   }
 
   public async onExcluir(agendaId?: number): Promise<void> {
     const confirmar = await this._modalService.confirmar({
-      titulo: 'Excluir registro?',
-      mensagem: 'Essa ação não poderá ser desfeita.',
-      textoConfirmar: 'Excluir',
-      textoCancelar: 'Cancelar',
+      titulo: this._translate.instant('modal.titulo'),
+      mensagem: this._translate.instant('modal.mensagem'),
+      textoConfirmar: this._translate.instant('modal.textoConfirmar'),
+      textoCancelar: this._translate.instant('modal.textoCancelar'),
     });
-
     if (confirmar) {
-      this._excluir(agendaId ?? this.agendaSelecionadaId);
+      this.excluir(agendaId);
     }
   }
 
@@ -91,7 +89,7 @@ export class AgendaListComponent implements OnInit {
     });
   }
 
-  private _abrirModalResposta(agendaId: number): void {
+  private abrirModalResposta(agendaId: number): void {
     const agendaSelecionada = this.agendas.find((agenda) => agenda.id === agendaId);
 
     if (!agendaSelecionada) {
@@ -111,25 +109,19 @@ export class AgendaListComponent implements OnInit {
       },
     );
 
-    this._respostaDialogRef = dialogRef;
-
     dialogRef.closed.subscribe(() => {
-      if (this._respostaDialogRef === dialogRef) {
-        this._respostaDialogRef = null;
-      }
-
       if (this.agendaSelecionadaId !== agendaId) return;
 
-      this._limparSelecao();
+      this.limparSelecao();
     });
   }
 
-  private _limparSelecao(): void {
+  private limparSelecao(): void {
     this.agendaSelecionadaId = null;
   }
 
-  private _excluir(agendaId: number | null): void {
-    if (agendaId === null || this.excluindoAgendaId !== null) {
+  private excluir(agendaId: number | null | undefined): void {
+    if (agendaId == null || this.excluindoAgendaId !== null) {
       return;
     }
 
@@ -141,8 +133,7 @@ export class AgendaListComponent implements OnInit {
     this._changeDetector.markForCheck();
 
     if (this.agendaSelecionadaId === agendaId) {
-      this._respostaDialogRef?.close();
-      this._limparSelecao();
+      this.limparSelecao();
     }
 
     this._http.delete(`http://localhost:8000/api/agendas/${agendaId}`).subscribe({

@@ -20,8 +20,9 @@ import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import localeEn from '@angular/common/locales/en';
 
-registerLocaleData(localePt);
-registerLocaleData(localeEn);
+
+registerLocaleData(localePt, 'pt-BR');
+registerLocaleData(localeEn, 'en');
 
 
 export const appConfig: ApplicationConfig = {
@@ -35,7 +36,7 @@ export const appConfig: ApplicationConfig = {
     provideTranslateService({
       loader: provideTranslateHttpLoader({
         prefix: './assets/i18n/',
-        suffix: '.json'
+        suffix: `.json?t=${new Date().getTime()}`,
       }),
       lang: 'pt-BR',
       fallbackLang: 'pt-BR'

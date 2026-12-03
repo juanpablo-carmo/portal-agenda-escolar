@@ -3,7 +3,6 @@ import {
   EventEmitter,
   Input,
   Output,
-  OnInit,
   OnChanges,
   SimpleChanges,
   AnimationCallbackEvent,
@@ -11,7 +10,6 @@ import {
 
 import {
   FormGroup,
-  FormControl,
   FormBuilder,
   ReactiveFormsModule,
   Validators,
@@ -28,19 +26,12 @@ export interface Perfil {
   tipo: string;
 }
 
-type FormularioAgenda = FormGroup<{
-  titulo: FormControl<string>;
-  descricao: FormControl<string>;
-  dataEvento: FormControl<string>;
-  perfilId: FormControl<number>;
-}>;
-
 @Component({
   selector: 'app-form-agenda',
   imports: [COMMONS_MODULES, ReactiveFormsModule, TranslateDirective],
   templateUrl: './form-agenda.component.html',
 })
-export class FormAgendaComponent implements OnInit, OnChanges {
+export class FormAgendaComponent implements OnChanges {
   @Input() public perfis: Perfil[] = [];
   @Input() public salvando = false;
   @Input() public mensagem = '';
@@ -70,11 +61,6 @@ export class FormAgendaComponent implements OnInit, OnChanges {
   }
 
 
-
-  public ngOnInit(): void {
-    this._definirIdiomaInicial();
-  }
-
   public ngOnChanges(changes: SimpleChanges): void {
     if (changes['perfis'] && this.perfis.length > 0) {
       const perfilAtual = this.formulario.controls['perfilId'].value;
@@ -86,8 +72,10 @@ export class FormAgendaComponent implements OnInit, OnChanges {
       }
     }
 
-    if (changes['mensagem'] && this.mensagem === 'Salvo com sucesso!') {
-      this._limparFormulario();
+    if (changes['mensagem'] && this.mensagem === this._translate.instant('criarAgenda.agenda-sucess')) {
+      this.formulario.reset({
+        perfilId: this.formulario.value.perfilId,
+      });
     }
   }
 
@@ -135,28 +123,5 @@ export class FormAgendaComponent implements OnInit, OnChanges {
     return null;
   }
 
-  private _definirIdiomaInicial(): void {
-    const idiomaSalvo = localStorage.getItem('idioma');
-    const idiomaNavegador = navigator.language.split('-')[0];
-
-    let idioma = 'pt-BR';
-
-    if (idiomaSalvo && this._idiomasSuportados.includes(idiomaSalvo)) {
-      idioma = idiomaSalvo;
-    } else if (this._idiomasSuportados.includes(idiomaNavegador)) {
-      idioma = idiomaNavegador;
-    }
-
-    this._translate.use(idioma);
-  }
-
-  private _limparFormulario(): void {
-    this.formulario.reset({
-      titulo: undefined,
-      descricao: undefined,
-      dataEvento: undefined,
-      perfilId: this.perfis[0]?.id ?? 0,
-    });
-  }
 
 }

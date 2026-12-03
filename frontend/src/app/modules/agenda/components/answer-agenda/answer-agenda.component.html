@@ -140,7 +140,7 @@
           <p class="wrap-break-word"><strong>{{ 'enviarResposta.comentario' | translate }}:</strong> {{ resposta.comentario || 'Sem comentário.' }}</p>
           <p class="wrap-break-word"><strong>{{ 'enviarResposta.arquivo-selecionado' | translate }}:</strong> {{ resposta.arquivo_path || 'Nenhum arquivo anexado.' }}</p>
           <small class="block wrap-break-word text-gray-500 dark:text-slate-400">
-            {{ 'enviarResposta.resposta-enviada-em' | translate: { data: (resposta.created_at | date: 'shortDate' : '' : idiomaAtual ) } }}
+            {{ 'enviarResposta.resposta-enviada-em' | translate: { data: (resposta.created_at | date: 'shortDate' ) } }}
           </small>
         </article>
       </div>

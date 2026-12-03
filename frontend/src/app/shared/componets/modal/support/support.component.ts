@@ -6,7 +6,7 @@ import { RouterModule, Router } from '@angular/router';
 @Component({
   selector: 'app-support',
   standalone: true,
-  imports: [COMMONS_MODULES, RouterModule],
+  imports: [COMMONS_MODULES],
   templateUrl: './support.component.html',
 })
 export class SupportComponent {

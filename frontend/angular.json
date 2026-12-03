@@ -29,7 +29,6 @@
             "tsConfig": "tsconfig.app.json",
             "styles": [
               "node_modules/@angular/cdk/overlay-prebuilt.css",
-              "src/scss/material-theme.scss",
               "src/styles.css"
             ],
 

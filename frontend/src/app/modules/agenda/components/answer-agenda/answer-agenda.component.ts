@@ -1,5 +1,6 @@
+import { COMMONS_MODULES } from '../../../../shared';
 import { HttpClient } from '@angular/common/http';
-import { CommonModule, DatePipe } from '@angular/common';
+
 import {
   Component,
   DestroyRef,
@@ -14,12 +15,11 @@ import {
   FormBuilder,
   FormControl,
   FormGroup,
-  ReactiveFormsModule,
   Validators,
+  ReactiveFormsModule,
 } from '@angular/forms';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, take } from 'rxjs';
 import { AuthService } from '../../../../auth/auth.service';
@@ -33,11 +33,6 @@ export interface RespostaAgenda {
   created_at: string;
 }
 
-type FormularioRespostaAgenda = FormGroup<{
-  nomeAluno: FormControl<string | null>;
-  comentarioResposta: FormControl<string | null>;
-  arquivoSelecionado: FormControl<File | null>;
-}>;
 
 export interface AnswerAgendaData {
   agendaId: number;
@@ -48,7 +43,7 @@ export interface AnswerAgendaData {
 @Component({
   standalone: true,
   selector: 'app-answer-agenda',
-  imports: [CommonModule, DatePipe, ReactiveFormsModule, TranslatePipe, AngularSvgIconModule],
+  imports: [COMMONS_MODULES, ReactiveFormsModule],
   templateUrl: './answer-agenda.component.html',
 })
 export class AnswerAgendaComponent implements OnInit {
@@ -57,15 +52,7 @@ export class AnswerAgendaComponent implements OnInit {
   public enviandoResposta = false;
   public mensagemResposta = '';
 
-  protected readonly formulario: FormularioRespostaAgenda;
-  protected idiomaAtual = 'pt-BR';
-  protected get isAdministrador(): boolean {
-    return this._auth.user?.role === 'administrador';
-  }
-
-  protected get podeConsultarRespostas(): boolean {
-    return this._auth.user?.role === 'editor' || this.isAdministrador;
-  }
+  protected formulario: FormGroup;
 
   private readonly _auth = inject(AuthService);
   private readonly _destroyRef = inject(DestroyRef);
@@ -81,98 +68,25 @@ export class AnswerAgendaComponent implements OnInit {
     this.respostas = [];
     this.carregandoRespostas = false;
 
-    this.formulario = this._formBuilder.group({
-      nomeAluno: this._formBuilder.control<string | null>(null, [
-        Validators.required,
-        Validators.pattern(/.*\S.*/),
-        Validators.minLength(3),
-      ]),
-      comentarioResposta: this._formBuilder.control<string | null>(null, [
-        Validators.required,
-        Validators.pattern(/.*\S.*/),
-      ]),
-      arquivoSelecionado: this._formBuilder.control<File | null>(null),
-    });
+    this.initForm();
   }
 
   public ngOnInit(): void {
-    this.idiomaAtual = this._translate.currentLang() || 'pt-BR';
-
-    this._translate.onLangChange.pipe(takeUntilDestroyed(this._destroyRef)).subscribe((evento) => {
-      this.idiomaAtual = evento.lang;
-    });
-
     if (this.podeConsultarRespostas) {
-      this.onCarregarRespostas();
+      this._carregarRespostas();
     }
   }
 
-  private onCarregarRespostas(limparMensagem = true): void {
-    const agendaId = this.data.agendaId;
-    this.carregandoRespostas = true;
-    if (limparMensagem) this.mensagemResposta = '';
 
-    this._http
-      .get<RespostaAgenda[]>(`http://localhost:8000/api/agendas/${agendaId}/respostas`)
-      .pipe(take(1), takeUntilDestroyed(this._destroyRef))
-      .subscribe({
-        next: (respostas) => {
-          this.respostas = respostas;
-          this.carregandoRespostas = false;
-        },
-        error: (erro) => {
-          console.error('Erro ao carregar respostas:', erro);
-          this.mensagemResposta = 'Não foi possível carregar as respostas.';
-          this.carregandoRespostas = false;
-        },
-      });
+  protected get isAdministrador(): boolean {
+    return this._auth.user?.role === 'administrador';
   }
 
-  private _salvarResposta(dados: FormData): void {
-    if (this.enviandoResposta) {
-      return;
-    }
-
-    this.enviandoResposta = true;
-    const agendaId = this.data.agendaId;
-
-    this._http
-      .post<RespostaAgenda>(`http://localhost:8000/api/agendas/${agendaId}/respostas`, dados)
-      .pipe(
-        take(1),
-        takeUntilDestroyed(this._destroyRef),
-        finalize(() => (this.enviandoResposta = false)),
-      )
-      .subscribe({
-        next: () => {
-          this.resetForm();
-          if (this.podeConsultarRespostas) {
-            this.onCarregarRespostas(false);
-          }
-          this.mensagemResposta = 'Resposta enviada com sucesso!';
-        },
-        error: (erro) => {
-          console.error('Erro ao enviar resposta:', erro);
-
-          this.mensagemResposta =
-            erro.status === 422
-              ? 'Confira os campos preenchidos e o tamanho do arquivo (máximo 10 MB).'
-              : 'Não foi possível enviar a resposta. Tente novamente.';
-        },
-      });
+  protected get podeConsultarRespostas(): boolean {
+    return this._auth.user?.role === 'editor' || this.isAdministrador;
   }
 
-  private resetForm(): void {
-    this.formulario.reset();
-
-    const input = this._arquivo()?.nativeElement;
-
-    if (input) {
-      input.value = '';
-    }
-  }
-
-  protected onFechar(): void {
+   protected onFechar(): void {
     this._dialogRef.close();
   }
 
@@ -205,7 +119,7 @@ export class AnswerAgendaComponent implements OnInit {
       dados.append('arquivo', arquivoSelecionado);
     }
 
-    this._salvarResposta(dados);
+    this.salvarResposta(dados);
   }
 
   protected showMessageError(campo: AbstractControl) {
@@ -218,4 +132,87 @@ export class AnswerAgendaComponent implements OnInit {
     const [key, params] = erro;
     return { key: `geral.${key}`, params };
   }
+
+
+private initForm(): void {
+  this.formulario = this._formBuilder.group({
+      nomeAluno: this._formBuilder.control<string | null>(null, [
+        Validators.required,
+        Validators.pattern(/.*\S.*/),
+        Validators.minLength(3),
+      ]),
+      comentarioResposta: this._formBuilder.control<string | null>(null, [
+        Validators.required,
+        Validators.pattern(/.*\S.*/),
+      ]),
+      arquivoSelecionado: this._formBuilder.control<File | null>(null),
+     });
+    }
+
+  private _carregarRespostas(limparMensagem = true): void {
+    const agendaId = this.data.agendaId;
+    this.carregandoRespostas = true;
+    if (limparMensagem) this.mensagemResposta = '';
+
+    this._http
+      .get<RespostaAgenda[]>(`http://localhost:8000/api/agendas/${agendaId}/respostas`)
+      .pipe(take(1), takeUntilDestroyed(this._destroyRef))
+      .subscribe({
+        next: (respostas) => {
+          this.respostas = respostas;
+          this.carregandoRespostas = false;
+        },
+        error: (erro) => {
+          console.error('Erro ao carregar respostas:', erro);
+          this.mensagemResposta = 'Não foi possível carregar as respostas.';
+          this.carregandoRespostas = false;
+        },
+      });
+  }
+
+  private salvarResposta(dados: FormData): void {
+    if (this.enviandoResposta) {
+      return;
+    }
+
+    this.enviandoResposta = true;
+    const agendaId = this.data.agendaId;
+
+    this._http
+      .post<RespostaAgenda>(`http://localhost:8000/api/agendas/${agendaId}/respostas`, dados)
+      .pipe(
+        take(1),
+        takeUntilDestroyed(this._destroyRef),
+        finalize(() => (this.enviandoResposta = false)),
+      )
+      .subscribe({
+        next: () => {
+          this.resetForm();
+          if (this.podeConsultarRespostas) {
+            this._carregarRespostas(false);
+          }
+          this.mensagemResposta = this._translate.instant('enviarResposta.resposta-enviada');
+        },
+        error: (erro) => {
+          console.error(this._translate.instant('enviarResposta.erro-envio'), erro);
+
+          this.mensagemResposta =
+            erro.status === 422
+              ? this._translate.instant('enviarResposta.tamanho-arquivo')
+              : this._translate.instant('enviarResposta.erro-nao-enviado');
+        },
+      });
+  }
+
+  private resetForm(): void {
+    this.formulario.reset();
+
+    const input = this._arquivo()?.nativeElement;
+
+    if (input) {
+      input.value = '';
+    }
+  }
+
+
 }
