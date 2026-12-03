@@ -2,6 +2,15 @@
 @import "tailwind-animate";
 @custom-variant dark (&:where(.dark, .dark *));
 
+
+@theme {
+  --breakpoint-sm: 320px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1366px;
+  --breakpoint-2xl: 1440px;
+}
+
 @keyframes dica-sair-esquerda {
   from { transform: translateX(0); }
   to { transform: translateX(-110%); }

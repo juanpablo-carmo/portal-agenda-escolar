@@ -2,7 +2,9 @@
   "geral": {
     "required": "This field is required",
     "minlength": "This field must have at least {{ requiredLength }} characters",
-    "pattern": "This field cannot contain only whitespace"
+    "pattern": "This field cannot contain only whitespace",
+    "fechar": "Close",
+    "ok": "OK"
   },
   "layout": {
     "banners": "Banners",
@@ -11,7 +13,9 @@
     "relatorio": "Report",
     "servicos": "Services",
     "suporte": "Support",
-    "permissoes": "Permissions"
+    "permissoes": "Permissions",
+    "educacao-adventista": "Adventist\nEducation",
+    "copyright": "© Educational Portal\nAll rights reserved."
   },
   "supportModal": {
     "title": "Support",
@@ -36,6 +40,7 @@
     "subtitulo": "Fill in the details to register a school event.",
     "titulo-formulario": "Meeting title",
     "data": "Date*",
+    "hora": "Time",
     "descricao": "Description",
     "perfil": "Profile",
     "placeholder-titulo": "E.g.: Parents' meeting",
@@ -44,12 +49,13 @@
     "processando": "Processing...",
     "titulo-obrigatorio": "The title is required",
     "titulo-minimo": "The title must have at least 3 characters",
-    "data-obrigatoria": "Date and time are required",
+    "data-obrigatoria": "The date is required",
     "descricao-obrigatoria": "The description is required",
     "agenda-failed": "Unable to register the schedule",
     "agenda-sucess": "Schedule saved successfully",
     "erro-validacao-titulo": "Review the form fields",
-    "campos-invalidos": "Some form fields are invalid. Please check and try again."
+    "campos-invalidos": "Some form fields are invalid. Please check and try again.",
+    "selecione-perfil": "Select a profile"
   },
   "listaDeAgendas": {
     "titulo-pagina": "Select a schedule",
