@@ -112,7 +112,7 @@ export class AgendaListComponent implements OnInit {
     dialogRef.closed.subscribe(() => {
       if (this.agendaSelecionadaId !== agendaId) return;
 
-      this.limparSelecao();
+      this._limparSelecao();
     });
   }
 
@@ -133,7 +133,7 @@ export class AgendaListComponent implements OnInit {
     this._changeDetector.markForCheck();
 
     if (this.agendaSelecionadaId === agendaId) {
-      this.limparSelecao();
+      this._limparSelecao();
     }
 
     this._http.delete(`http://localhost:8000/api/agendas/${agendaId}`).subscribe({

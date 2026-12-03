@@ -40,6 +40,7 @@
     "subtitulo": "Fill in the details to register a school event.",
     "titulo-formulario": "Meeting title",
     "data": "Date*",
+    "hora": "Time",
     "descricao": "Description",
     "perfil": "Profile",
     "placeholder-titulo": "E.g.: Parents' meeting",
@@ -49,12 +50,12 @@
     "titulo-obrigatorio": "The title is required",
     "titulo-minimo": "The title must have at least 3 characters",
     "data-obrigatoria": "The date is required",
-    "hora-obrigatoria": "Time is required",
     "descricao-obrigatoria": "The description is required",
     "agenda-failed": "Unable to register the schedule",
     "agenda-sucess": "Schedule saved successfully",
     "erro-validacao-titulo": "Review the form fields",
-    "campos-invalidos": "Some form fields are invalid. Please check and try again."
+    "campos-invalidos": "Some form fields are invalid. Please check and try again.",
+    "selecione-perfil": "Select a profile"
   },
   "listaDeAgendas": {
     "titulo-pagina": "Select a schedule",

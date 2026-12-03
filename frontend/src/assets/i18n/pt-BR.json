@@ -49,12 +49,12 @@
     "titulo-obrigatorio": "O título é obrigatório",
     "titulo-minimo": "O título precisar ter no mínimo 3 caracteres",
     "data-obrigatoria": "A data é obrigatória",
-    "hora-obrigatoria": "O horário é obrigatório",
     "descricao-obrigatoria": "A descrição é obrigatória",
     "agenda-failed": "Não foi possível cadastrar a agenda",
     "agenda-sucess": "Agenda salva com sucesso",
     "erro-validacao-titulo": "Revise os campos do formulário",
-    "campos-invalidos": "Alguns campos do formulário estão inválidos. Verifique e tente novamente."
+    "campos-invalidos": "Alguns campos do formulário estão inválidos. Verifique e tente novamente.",
+    "selecione-perfil": "Selecione um perfil"
   },
   "listaDeAgendas": {
     "titulo-pagina": "Selecione uma agenda",

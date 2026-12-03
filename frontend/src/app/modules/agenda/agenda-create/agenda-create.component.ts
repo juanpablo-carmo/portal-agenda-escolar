@@ -24,7 +24,6 @@ export class AgendaCreateComponent implements OnInit {
   protected perfis: Perfil[] = [];
   protected salvando = false;
   protected mensagem = '';
-  protected mensagemErro = false;
 
   private _http: HttpClient;
   private _cdr: ChangeDetectorRef;
@@ -48,7 +47,6 @@ export class AgendaCreateComponent implements OnInit {
   }): void {
     this.salvando = true;
     this.mensagem = '';
-    this.mensagemErro = false;
 
     const novaAgenda = {
       perfil_id: dados.perfilId,
@@ -64,14 +62,12 @@ export class AgendaCreateComponent implements OnInit {
     ).subscribe({
       next: () => {
         this.mensagem = this._translate.instant('criarAgenda.agenda-sucess');
-        this.mensagemErro = false;
         this.salvando = false;
         this._cdr.markForCheck();
       },
       error: (erro) => {
         console.error('Erro ao cadastrar agenda:', erro);
         this.mensagem = this._translate.instant('criarAgenda.agenda-failed');
-        this.mensagemErro = true;
         this.salvando = false;
         this._cdr.markForCheck();
       },

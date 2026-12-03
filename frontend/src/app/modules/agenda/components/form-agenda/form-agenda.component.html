@@ -20,67 +20,135 @@
       (ngSubmit)="onEnviarFormulario()"
       class="grid min-w-0 grid-cols-1 gap-x-5 gap-y-5"
     >
-      <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
-        <mat-label>{{ 'criarAgenda.titulo-formulario' | translate }}</mat-label>
+      <div class="grid min-w-0 gap-2">
+        <label for="titulo" class="font-medium text-gray-700 dark:text-slate-200">
+          {{ 'criarAgenda.titulo-formulario' | translate }} *
+        </label>
+
         <input
           id="titulo"
-          matInput
           type="text"
           formControlName="titulo"
           maxlength="255"
           [placeholder]="'criarAgenda.placeholder-titulo' | translate"
+          [ngClass]="{
+            'border-red-500 focus:ring-red-500':
+              formulario.controls['titulo'].touched &&
+              formulario.controls['titulo'].invalid,
+            'border-gray-300 focus:ring-green-600':
+              !formulario.controls['titulo'].invalid ||
+              !formulario.controls['titulo'].touched
+          }"
+          class="min-h-11 w-full min-w-0 rounded-lg border border-gray-300 bg-white p-3
+       transition-all duration-200 ease-in-out
+       focus:outline-none focus:ring-2 dark:bg-slate-700 dark:border-slate-800 dark:text-slate-300"
         />
-        <mat-error
-          *ngIf="formulario.controls['titulo'].touched && obterErroTitulo(formulario.controls['titulo']) as erro"
+
+        <p
+          *ngIf="
+            formulario.controls['titulo'].touched &&
+            obterErroTitulo(formulario.controls['titulo']) as erro
+          "
+          class="text-sm text-red-600 dark:text-red-400"
         >
           {{ erro | translate }}
-        </mat-error>
-      </mat-form-field>
-
-      <div class="grid min-w-0 grid-cols-1 gap-3 md:col-span-2 md:grid-cols-2">
-          <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
-            <mat-label>{{ 'criarAgenda.data' | translate }}</mat-label>
-            <input
-              matInput
-              [matDatepicker]="dataAgendaPicker"
-              formControlName="dataEventoData"
-            />
-            <mat-datepicker-toggle matIconSuffix [for]="dataAgendaPicker"></mat-datepicker-toggle>
-            <mat-datepicker #dataAgendaPicker></mat-datepicker>
-            <mat-error *ngIf="formulario.controls['dataEventoData'].hasError('required')">
-              {{ 'criarAgenda.data-obrigatoria' | translate }}
-            </mat-error>
-          </mat-form-field>
+        </p>
       </div>
 
-      <mat-form-field appearance="outline" class="w-full md:col-span-2" subscriptSizing="dynamic">
-        <mat-label>{{ 'criarAgenda.descricao' | translate }}</mat-label>
-        <textarea
-          id="descricao"
-          matInput
-          formControlName="descricao"
-          rows="3"
-          maxlength="1000"
-          [placeholder]="'criarAgenda.placeholder-descricao' | translate"
-        ></textarea>
-        <mat-error *ngIf="formulario.controls['descricao'].touched && formulario.controls['descricao'].hasError('required')">
-          {{ 'criarAgenda.descricao-obrigatoria' | translate }}
-        </mat-error>
-      </mat-form-field>
+      <div class="grid min-w-0 gap-2">
+        <label for="dataEvento" class="font-medium text-gray-700 dark:text-slate-200">
+          {{ 'criarAgenda.data' | translate }}
+        </label>
+
+        <input
+          id="dataEvento"
+          type="date"
+          formControlName="dataEvento"
+          [ngClass]="{
+            'border-red-500 focus:ring-red-500':
+              formulario.controls['dataEvento'].touched &&
+              formulario.controls['dataEvento'].invalid,
+            'border-gray-300 focus:ring-green-600':
+              !formulario.controls['dataEvento'].invalid ||
+              !formulario.controls['dataEvento'].touched,
+          }"
+          class="min-h-11 w-full min-w-0 rounded-lg border border-gray-300 bg-white p-3
+       transition-all duration-200 ease-in-out
+       focus:outline-none focus:ring-2 dark:bg-slate-700 dark:border-slate-800 dark:text-slate-300"
+        />
+
+        <p
+          *ngIf="
+            formulario.controls['dataEvento'].touched &&
+            formulario.controls['dataEvento'].hasError('required')
+          "
+          class="text-sm text-red-600 dark:text-red-400"
+          translate
+        >
+          {{ 'criarAgenda.data-obrigatoria' | translate }}
+        </p>
+      </div>
 
       <div class="grid min-w-0 gap-2 md:col-span-2">
-        <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
-          <mat-label>{{ 'criarAgenda.selecione-perfil' | translate }}</mat-label>
-          <mat-select id="perfil" formControlName="perfilId">
-            <mat-option [value]="0" disabled>{{ 'criarAgenda.selecione-perfil' | translate }}</mat-option>
-            <mat-option *ngFor="let perfil of perfis" [value]="perfil.id">
-              {{ perfil.nome }} ({{ perfil.tipo }})
-            </mat-option>
-          </mat-select>
-          <mat-error *ngIf="formulario.controls['perfilId'].hasError('min')">
-            Selecione um perfil.
-          </mat-error>
-        </mat-form-field>
+        <label for="descricao" class="font-medium text-gray-700 dark:text-slate-200">
+          {{ 'criarAgenda.descricao' | translate }}
+        </label>
+
+        <input
+          id="descricao"
+          type="text"
+          formControlName="descricao"
+          maxlength="255"
+          [placeholder]="'criarAgenda.placeholder-descricao' | translate"
+          [ngClass]="{
+            'border-red-500 focus:ring-red-500':
+              formulario.controls['descricao'].touched &&
+              formulario.controls['descricao'].invalid,
+            'border-gray-300 focus:ring-green-600':
+              !formulario.controls['descricao'].invalid ||
+              !formulario.controls['descricao'].touched
+          }"
+          class="min-h-11 w-full min-w-0 rounded-lg border border-gray-300 bg-white p-3
+       transition-all duration-200 ease-in-out
+       focus:outline-none focus:ring-2 dark:bg-slate-700 dark:border-slate-800 dark:text-slate-300"
+        />
+         <p
+          *ngIf="
+            formulario.controls['descricao'].touched &&
+            formulario.controls['descricao'].hasError('required')
+          "
+          class="text-sm text-red-600 dark:text-red-400"
+          translate
+        >
+          {{ 'criarAgenda.descricao-obrigatoria' | translate }}
+        </p>
+      </div>
+
+      <div class="grid min-w-0 gap-2 md:col-span-2">
+        <label for="perfil" class="font-medium text-gray-700 dark:text-slate-200">
+          {{ 'criarAgenda.perfil' | translate }} *
+        </label>
+
+        <select
+          id="perfil"
+          formControlName="perfilId"
+          class="min-h-11 w-full min-w-0 rounded-lg border border-gray-300 bg-white p-3 focus:outline-none focus:ring-2 focus:ring-green-600 dark:bg-slate-700 dark:border-slate-800 dark:text-slate-300"
+        >
+          <option [ngValue]="0" disabled>Selecione um perfil</option>
+
+          <option *ngFor="let perfil of perfis" [ngValue]="perfil.id">
+            {{ perfil.nome }} ({{ perfil.tipo }})
+          </option>
+        </select>
+
+        <p
+          *ngIf="
+            formulario.controls['perfilId'].touched && formulario.controls['perfilId'].hasError('min')
+          "
+          class="text-sm text-red-600"
+        >
+          Selecione um perfil.
+        </p>
       </div>
 
       <div class="flex min-w-0 flex-col gap-3 md:col-span-2 md:flex-row md:items-center md:justify-between">
@@ -88,7 +156,7 @@
           *ngIf="mensagem"
           role="status"
           aria-live="polite"
-          [ngClass]="mensagemErro ? 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200' : 'border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200'"
+          [ngClass]="mensagem ? 'border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200' : 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200'"
           class="min-w-0 max-w-full break-words rounded-lg border p-3 text-sm font-medium [overflow-wrap:anywhere]"
         >
           {{ mensagem }}

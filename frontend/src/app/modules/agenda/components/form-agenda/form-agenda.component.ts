@@ -10,7 +10,6 @@ import {
 
 import {
   FormGroup,
-  FormControl,
   FormBuilder,
   ReactiveFormsModule,
   Validators,
@@ -18,13 +17,8 @@ import {
 } from '@angular/forms';
 
 import { COMMONS_MODULES } from '../../../../shared';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslateDirective } from '@ngx-translate/core';
 import { ModalService } from '../../../../core/services/modal.service';
-import { MAT_DATE_LOCALE, MatNativeDateModule } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 
 export interface Perfil {
   id: number;
@@ -32,32 +26,15 @@ export interface Perfil {
   tipo: string;
 }
 
-type FormularioAgenda = FormGroup<{
-  titulo: FormControl<string>;
-  descricao: FormControl<string>;
-  dataEventoData: FormControl<Date | null>;
-  perfilId: FormControl<number>;
-}>;
-
 @Component({
   selector: 'app-form-agenda',
-  imports: [
-    COMMONS_MODULES,
-    ReactiveFormsModule,
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatNativeDateModule,
-    MatSelectModule,
-  ],
-  providers: [{ provide: MAT_DATE_LOCALE, useValue: 'pt-BR' }],
+  imports: [COMMONS_MODULES, ReactiveFormsModule, TranslateDirective],
   templateUrl: './form-agenda.component.html',
 })
 export class FormAgendaComponent implements OnChanges {
   @Input() public perfis: Perfil[] = [];
   @Input() public salvando = false;
   @Input() public mensagem = '';
-  @Input() public mensagemErro = false;
 
   @Output() public cadastrar = new EventEmitter<{
     titulo: string;
@@ -129,7 +106,7 @@ export class FormAgendaComponent implements OnChanges {
     this.cadastrar.emit({
       titulo: dados.titulo.trim(),
       descricao: dados.descricao.trim(),
-      dataEvento: this._formatarDataEvento(dados.dataEventoData),
+      dataEvento: dados.dataEvento,
       perfilId: dados.perfilId,
     });
   }
