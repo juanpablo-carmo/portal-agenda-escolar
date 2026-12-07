@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Jobs;
+namespace App\Domains\Relatorio\Jobs;
 
-use App\Models\Agenda;
+use App\Domains\Agenda\Models\Agenda;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Storage;

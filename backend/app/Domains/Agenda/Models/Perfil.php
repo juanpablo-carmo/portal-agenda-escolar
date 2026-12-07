@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Agenda\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Perfil extends Model
 {
@@ -13,9 +14,8 @@ class Perfil extends Model
         'tipo',
     ];
 
-    public function agendas(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function agendas(): HasMany
     {
-    return $this->hasMany(Agenda::class);
+        return $this->hasMany(Agenda::class);
     }
-
 }

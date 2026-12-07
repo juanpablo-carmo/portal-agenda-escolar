@@ -2,12 +2,13 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AgendaController;
-use App\Http\Controllers\Auth\GoogleAuthController;
-use App\Http\Controllers\Auth\PermissionController;
-use App\Http\Controllers\RespostaController;
-use App\Http\Controllers\RelatorioController;
-use App\Models\Perfil;
+
+use App\Domains\Agenda\Actions\ListPerfis;
+use App\Domains\Agenda\Http\Controllers\AgendaController;
+use App\Domains\Agenda\Http\Controllers\RespostaController;
+use App\Domains\Auth\Http\Controllers\GoogleAuthController;
+use App\Domains\Auth\Http\Controllers\PermissionController;
+use App\Domains\Relatorio\Http\Controllers\RelatorioController;
 
 Route::get('/auth/config', [GoogleAuthController::class, 'config']);
 Route::post('/auth/google', [GoogleAuthController::class, 'login'])->middleware('throttle:10,1');
@@ -34,8 +35,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     });
 
     Route::middleware('role:editor,administrador')->group(function (): void {
-        Route::get('/perfis', function () {
-            return response()->json(Perfil::query()->orderBy('nome')->get());
+        Route::get('/perfis', function (ListPerfis $listPerfis) {
+            return response()->json($listPerfis->execute());
         });
         Route::post('/agendas', [AgendaController::class, 'store']);
         Route::get('/agendas/{id}/respostas', [RespostaController::class, 'index']);

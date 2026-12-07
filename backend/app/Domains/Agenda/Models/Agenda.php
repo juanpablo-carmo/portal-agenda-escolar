@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Agenda\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Agenda extends Model
 {
@@ -27,9 +28,8 @@ class Agenda extends Model
         return $this->belongsTo(Perfil::class);
     }
 
-    public function respostas(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function respostas(): HasMany
     {
-    return $this->hasMany(Resposta::class);
+        return $this->hasMany(Resposta::class);
     }
-
 }

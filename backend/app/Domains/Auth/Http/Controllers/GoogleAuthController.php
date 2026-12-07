@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers\Auth;
+namespace App\Domains\Auth\Http\Controllers;
 
+use App\Domains\Auth\Http\Payloads\GoogleLoginPayload;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Google\Client as GoogleClient;
@@ -22,11 +23,9 @@ class GoogleAuthController extends Controller
     }
 
 
-    public function login(Request $request): JsonResponse
+    public function login(GoogleLoginPayload $payload): JsonResponse
     {
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:8192'],
-        ]);
+        $validated = $payload->validated();
 
         $clientId = config('services.google.client_id');
         $clientSecret = config('services.google.client_secret');

@@ -1,22 +1,16 @@
 <?php
-namespace App\Http\Controllers;
+namespace App\Domains\Relatorio\Http\Controllers;
 
-use App\Jobs\GerarResumoDsa;
+use App\Http\Controllers\Controller;
+use App\Domains\Relatorio\Actions\SolicitarResumoDsa;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class RelatorioController extends Controller
 {
-    public function solicitarResumoDsa()
+    public function solicitarResumoDsa(SolicitarResumoDsa $solicitarResumoDsa)
     {
-        $id = (string) Str::uuid();
-
-        Cache::put("relatorio:{$id}", [
-            'status' => 'aguardando',
-        ], now()->addMinutes(30));
-
-        GerarResumoDsa::dispatch($id);
+        $id = $solicitarResumoDsa->execute();
 
         return response()->json([
             'mensagem' => 'Relatório solicitado com sucesso.',

@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Auth;
+namespace App\Domains\Auth\Http\Controllers;
 
+use App\Domains\Auth\Http\Payloads\UpdateUserRolePayload;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class PermissionController extends Controller
 {
@@ -19,13 +19,11 @@ class PermissionController extends Controller
         return response()->json($users);
     }
 
-    public function updateRole(Request $request, User $user): JsonResponse
+    public function updateRole(UpdateUserRolePayload $payload, User $user): JsonResponse
     {
-        $validated = $request->validate([
-            'role' => ['required', 'string', 'in:pendente,leitor,editor,administrador'],
-        ]);
+        $validated = $payload->validated();
 
-        if ($request->user()->is($user) && $validated['role'] !== User::ROLE_ADMIN) {
+        if ($payload->user()->is($user) && $validated['role'] !== User::ROLE_ADMIN) {
             return response()->json([
                 'message' => 'Você não pode remover sua própria permissão de administrador.',
             ], 422);
