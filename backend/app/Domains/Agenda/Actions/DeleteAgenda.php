@@ -2,14 +2,14 @@
 
 namespace App\Domains\Agenda\Actions;
 
-use App\Domains\Agenda\Models\Agenda;
+use App\Domains\Agenda\AgendaDomain;
 use Illuminate\Support\Facades\Storage;
 
 class DeleteAgenda
 {
     public function execute(int $id): void
     {
-        $agenda = Agenda::with('respostas')->findOrFail($id);
+        $agenda = AgendaDomain::withRelations(['respostas'])->findOrFail($id);
 
         foreach ($agenda->respostas as $resposta) {
             if ($resposta->arquivo_path) {
@@ -17,6 +17,6 @@ class DeleteAgenda
             }
         }
 
-        $agenda->delete();
+        AgendaDomain::delete($id);
     }
 }

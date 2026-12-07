@@ -1,0 +1,5 @@
+{
+    "require": {
+        "casa-publicadora-brasileira/portal-utils": "^2.2"
+    }
+}

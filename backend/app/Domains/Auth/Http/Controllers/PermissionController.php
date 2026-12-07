@@ -2,16 +2,18 @@
 
 namespace App\Domains\Auth\Http\Controllers;
 
-use App\Domains\Auth\Http\Payloads\UpdateUserRolePayload;
+use App\Payloads\Auth\UpdateUserRolePayload;
 use App\Http\Controllers\Controller;
+use App\Domains\Auth\UserDomain;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class PermissionController extends Controller
 {
     public function index(): JsonResponse
     {
-        $users = User::query()
+        $users = UserDomain::withRelations([])
             ->orderByRaw("CASE role WHEN 'pendente' THEN 0 ELSE 1 END")
             ->orderBy('name')
             ->get(['id', 'name', 'email', 'role', 'created_at']);
@@ -19,11 +21,12 @@ class PermissionController extends Controller
         return response()->json($users);
     }
 
-    public function updateRole(UpdateUserRolePayload $payload, User $user): JsonResponse
+    public function updateRole(Request $request, User $user): JsonResponse
     {
-        $validated = $payload->validated();
+        $payload = new UpdateUserRolePayload($request->all());
+        $role = (string) $payload->role;
 
-        if ($payload->user()->is($user) && $validated['role'] !== User::ROLE_ADMIN) {
+        if ($request->user()->is($user) && $role !== User::ROLE_ADMIN) {
             return response()->json([
                 'message' => 'Você não pode remover sua própria permissão de administrador.',
             ], 422);
@@ -31,16 +34,16 @@ class PermissionController extends Controller
 
         if (
             $user->role === User::ROLE_ADMIN
-            && $validated['role'] !== User::ROLE_ADMIN
-            && User::query()->where('role', User::ROLE_ADMIN)->count() <= 1
+            && $role !== User::ROLE_ADMIN
+            && UserDomain::withRelations([])->where('role', User::ROLE_ADMIN)->count() <= 1
         ) {
             return response()->json([
                 'message' => 'O sistema precisa manter pelo menos um administrador.',
             ], 422);
         }
 
-        $user->role = $validated['role'];
-        $user->save();
+        UserDomain::update($user->id, ['role' => $role]);
+        $user->role = $role;
 
         return response()->json([
             'id' => $user->id,

@@ -3,11 +3,11 @@
 namespace App\Domains\Agenda\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Domains\Agenda\Http\Payloads\StoreAgendaPayload;
 use App\Domains\Agenda\Actions\CreateAgenda;
 use App\Domains\Agenda\Actions\DeleteAgenda;
 use App\Domains\Agenda\Actions\ListAgendas;
 use Illuminate\Http\Request;
+use App\Payloads\Agenda\StoreAgendaPayload;
 
 class AgendaController extends Controller
 {
@@ -22,8 +22,10 @@ class AgendaController extends Controller
     }
 
 
-    public function store(StoreAgendaPayload $payload, CreateAgenda $createAgenda)
+    public function store(Request $request, CreateAgenda $createAgenda)
     {
+        $payload = new StoreAgendaPayload($request->all());
+
         return response()->json($createAgenda->execute($payload->toData()), 201);
     }
 

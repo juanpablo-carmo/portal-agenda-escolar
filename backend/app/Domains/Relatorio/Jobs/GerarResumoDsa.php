@@ -2,7 +2,7 @@
 
 namespace App\Domains\Relatorio\Jobs;
 
-use App\Domains\Agenda\Models\Agenda;
+use App\Domains\Agenda\AgendaDomain;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Storage;
@@ -24,7 +24,7 @@ class GerarResumoDsa implements ShouldQueue
             'status' => 'processando',
         ], now()->addMinutes(30));
 
-        $agendas = Agenda::with('respostas', 'perfil')->get();
+        $agendas = AgendaDomain::withRelations(['respostas', 'perfil'])->get();
 
         $resumo = "RELATÓRIO DE AGENDAS - DSA\n\n";
 

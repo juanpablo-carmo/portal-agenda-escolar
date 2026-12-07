@@ -2,8 +2,9 @@
 
 namespace App\Domains\Auth\Http\Controllers;
 
-use App\Domains\Auth\Http\Payloads\GoogleLoginPayload;
+use App\Payloads\Auth\GoogleLoginPayload;
 use App\Http\Controllers\Controller;
+use App\Domains\Auth\UserDomain;
 use App\Models\User;
 use Google\Client as GoogleClient;
 use Illuminate\Http\JsonResponse;
@@ -23,9 +24,9 @@ class GoogleAuthController extends Controller
     }
 
 
-    public function login(GoogleLoginPayload $payload): JsonResponse
+    public function login(Request $request): JsonResponse
     {
-        $validated = $payload->validated();
+        $payload = new GoogleLoginPayload($request->all());
 
         $clientId = config('services.google.client_id');
         $clientSecret = config('services.google.client_secret');
@@ -44,7 +45,7 @@ class GoogleAuthController extends Controller
 
         try {
             $googleResponse = Http::asForm()->post('https://oauth2.googleapis.com/token', [
-                'code' => $validated['code'],
+                'code' => $payload->code,
                 'client_id' => $clientId,
                 'client_secret' => $clientSecret,
                 'redirect_uri' => $frontendUrl,
@@ -71,10 +72,10 @@ class GoogleAuthController extends Controller
 
         $configuredAdminEmail = Str::lower(trim((string) config('services.auth.admin_email')));
         $user = DB::transaction(function () use ($claims, $configuredAdminEmail): User {
-            $user = User::query()->where('google_id', $claims['sub'])->first();
+            $user = UserDomain::withRelations([])->where('google_id', $claims['sub'])->first();
 
             if (! $user) {
-                $user = User::query()->where('email', $claims['email'])->first();
+                $user = UserDomain::withRelations([])->where('email', $claims['email'])->first();
             }
 
             if (! $user) {

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "350697b559edc4d29569d8d9ec41afd7",
+    "content-hash": "1f4fbe18029109a00d00b3771fb1708b",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -290,6 +290,61 @@
                 }
             ],
             "time": "2026-09-06T14:11:38+00:00"
+        },
+        {
+            "name": "casa-publicadora-brasileira/portal-utils",
+            "version": "2.2.12",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Casa-Publicadora-Brasileira/portal-utils.git",
+                "reference": "3e8061812996ab978ca6107737ca7108754815ae"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Casa-Publicadora-Brasileira/portal-utils/zipball/3e8061812996ab978ca6107737ca7108754815ae",
+                "reference": "3e8061812996ab978ca6107737ca7108754815ae",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.2"
+            },
+            "require-dev": {
+                "aws/aws-sdk-php": "^3.235",
+                "laravel/framework": "^10.0",
+                "laravel/pint": "^1.22",
+                "sentry/sentry-laravel": "^4.13",
+                "tymon/jwt-auth": "^2.2"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "CasaPublicadoraBrasileira\\PortalUtils\\PortalUtilsServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "CasaPublicadoraBrasileira\\PortalUtils\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "proprietary"
+            ],
+            "description": "Ferramentas genéricas do Portal da Educação da CPB",
+            "keywords": [
+                "CPB",
+                "Portal da educação",
+                "library",
+                "utils"
+            ],
+            "support": {
+                "issues": "https://github.com/Casa-Publicadora-Brasileira/portal-utils/issues",
+                "source": "https://github.com/Casa-Publicadora-Brasileira/portal-utils/tree/2.2.12"
+            },
+            "time": "2026-09-03T19:33:00+00:00",
+            "published-time": "2026-09-03T19:37:47+00:00"
         },
         {
             "name": "dflydev/dot-access-data",
