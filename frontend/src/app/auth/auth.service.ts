@@ -11,7 +11,9 @@ export interface AuthUser {
 }
 
 interface GoogleLoginResponse {
-  token: string;
+  access_token: string;
+  token_type: 'Bearer';
+  expires_in: number;
   user: AuthUser;
 }
 
@@ -62,7 +64,7 @@ export class AuthService {
 
     return this._http.post<GoogleLoginResponse>(`${API_URL}/auth/google`, { code }, { headers }).pipe(
       tap((response) => {
-        localStorage.setItem(TOKEN_KEY, response.token);
+        localStorage.setItem(TOKEN_KEY, response.access_token);
         localStorage.setItem(USER_KEY, JSON.stringify(response.user));
         this._cachedUser = response.user;
       }),

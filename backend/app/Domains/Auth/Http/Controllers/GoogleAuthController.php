@@ -5,13 +5,14 @@ namespace App\Domains\Auth\Http\Controllers;
 use App\Payloads\Auth\GoogleLoginPayload;
 use App\Http\Controllers\Controller;
 use App\Domains\Auth\UserDomain;
+use App\Domains\Auth\Services\GoogleIdTokenVerifier;
 use App\Models\User;
-use Google\Client as GoogleClient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use PHPOpenSourceSaver\JWTAuth\JWTGuard;
 use Throwable;
 
 class GoogleAuthController extends Controller
@@ -24,7 +25,7 @@ class GoogleAuthController extends Controller
     }
 
 
-    public function login(Request $request): JsonResponse
+    public function login(Request $request, GoogleIdTokenVerifier $verifier): JsonResponse
     {
         $payload = new GoogleLoginPayload($request->all());
 
@@ -52,8 +53,7 @@ class GoogleAuthController extends Controller
                 'grant_type' => 'authorization_code',
             ])->throw()->json();
 
-            $google = new GoogleClient(['client_id' => $clientId]);
-            $claims = $google->verifyIdToken($googleResponse['id_token'] ?? '');
+            $claims = $verifier->verify($googleResponse['id_token'] ?? '', $clientId);
         } catch (Throwable $exception) {
             report($exception);
             $claims = false;
@@ -98,10 +98,14 @@ class GoogleAuthController extends Controller
             return $user;
         });
 
-        $accessToken = $user->createToken('portal-agenda-web', ['*'], now()->addDays(7));
+        /** @var JWTGuard $guard */
+        $guard = auth('api');
+        $accessToken = $guard->login($user);
 
         return response()->json([
-            'token' => $accessToken->plainTextToken,
+            'access_token' => $accessToken,
+            'token_type' => 'Bearer',
+            'expires_in' => $guard->factory()->getTTL() * 60,
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -132,7 +136,7 @@ class GoogleAuthController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()?->delete();
+        auth('api')->logout();
 
         return response()->json(['message' => 'Logged out.']);
     }

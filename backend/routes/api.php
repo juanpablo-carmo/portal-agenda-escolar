@@ -13,7 +13,7 @@ use App\Domains\Relatorio\Http\Controllers\RelatorioController;
 Route::get('/auth/config', [GoogleAuthController::class, 'config']);
 Route::post('/auth/google', [GoogleAuthController::class, 'login'])->middleware('throttle:10,1');
 
-Route::middleware('auth:sanctum')->group(function (): void {
+Route::middleware('jwt.auth')->group(function (): void {
     Route::get('/user', function (Request $request) {
         $user = $request->user();
         return response()->json([
