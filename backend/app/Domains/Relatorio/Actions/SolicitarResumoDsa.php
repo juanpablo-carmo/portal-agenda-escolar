@@ -3,18 +3,18 @@
 namespace App\Domains\Relatorio\Actions;
 
 use App\Domains\Relatorio\Jobs\GerarResumoDsa;
-use Illuminate\Support\Facades\Cache;
+use App\Domains\Relatorio\RelatorioRepository;
 use Illuminate\Support\Str;
 
 class SolicitarResumoDsa
 {
+    public function __construct(private RelatorioRepository $relatorios) {}
+
     public function execute(): string
     {
         $id = (string) Str::uuid();
 
-        Cache::put("relatorio:{$id}", [
-            'status' => 'aguardando',
-        ], now()->addMinutes(30));
+        $this->relatorios->criar($id, GerarResumoDsa::TIPO);
 
         GerarResumoDsa::dispatch($id);
 

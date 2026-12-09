@@ -28,7 +28,8 @@ Route::middleware('jwt.auth')->group(function (): void {
     Route::middleware('role:administrador')->group(function (): void {
         Route::get('/auth/users', [PermissionController::class, 'index']);
         Route::patch('/auth/users/{user}/role', [PermissionController::class, 'updateRole']);
-        Route::get('/relatorios/resumo-dsa/{id}', [RelatorioController::class, 'consultarResumoDsa']);
+        Route::get('/relatorios/resumo-dsa', [RelatorioController::class, 'listarResumosDsa']);
+        Route::get('/relatorios/resumo-dsa/{id}',[RelatorioController::class, 'consultarResumoDsa']);
         Route::get('/relatorios/resumo-dsa/{id}/download', [RelatorioController::class, 'baixarResumoDsa']);
         Route::post('/relatorios/solicitar-resumo-dsa', [RelatorioController::class, 'solicitarResumoDsa']);
         Route::delete('/agendas/{id}', [AgendaController::class, 'destroy']);
