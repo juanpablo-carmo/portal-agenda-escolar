@@ -13,7 +13,7 @@ class UserDomain
     public static function update(UpdateUserRolePayload $payload): mixed
     {
         $role = (string) $payload->role;
-        $user = Auth::user();
+        $user = user() || JWTAuth::user();
 
         if ($payload->user->is($user) && $role !== User::ROLE_ADMIN) {
             return ['message' => 'Você não pode remover sua própria permissão de administrador.'];

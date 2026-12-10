@@ -1,5 +1,5 @@
 <?php
-
+//  "tymon/jwt-auth": "^2.3.0"
 return [
     'secret' => env('JWT_SECRET'),
     'keys' => [

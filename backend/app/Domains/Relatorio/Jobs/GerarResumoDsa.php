@@ -53,6 +53,11 @@ class GerarResumoDsa implements ShouldQueue
             throw new RuntimeException('Não foi possível salvar o relatório no MinIO.');
         }
 
+        // + registro -> total geral
+        // + registro -> unioes
+        // + registro -> campo
+        // + registro -> escola
+
         $relatorios->atualizar($this->relatorioId, [
             'status' => 'concluido',
             'caminho' => $caminho,
