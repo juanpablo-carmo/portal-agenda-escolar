@@ -7,23 +7,29 @@ type AuthCheck =
   | { authenticated: true; user: AuthUser }
   | { authenticated: false; redirect: UrlTree };
 
-function checkAuthentication(): Observable<AuthCheck> {
+function checkAuthentication(returnUrl: string): Observable<AuthCheck> {
   const auth = inject(AuthService);
   const router = inject(Router);
 
   if (!auth.isAuthenticated) {
-    return of<AuthCheck>({ authenticated: false, redirect: router.createUrlTree(['/login']) });
+    return of<AuthCheck>({
+      authenticated: false,
+      redirect: router.createUrlTree(['/login'], { queryParams: { returnUrl } }),
+    });
   }
 
   return auth.getCurrentUser().pipe(
     map((user): AuthCheck => ({ authenticated: true, user })),
-    catchError(() => of<AuthCheck>({ authenticated: false, redirect: router.createUrlTree(['/login']) })),
+    catchError(() => of<AuthCheck>({
+      authenticated: false,
+      redirect: router.createUrlTree(['/login'], { queryParams: { returnUrl } }),
+    })),
   );
 }
 
-export const authGuard: CanActivateFn = () => {
+export const authGuard: CanActivateFn = (_route, state) => {
   const router = inject(Router);
-  return checkAuthentication().pipe(
+  return checkAuthentication(state.url).pipe(
     map((result) => {
       if (!result.authenticated) return result.redirect;
       return result.user.role === 'pendente'
@@ -35,7 +41,7 @@ export const authGuard: CanActivateFn = () => {
 
 export const authChildGuard: CanActivateChildFn = (_route, state) => {
   const router = inject(Router);
-  return checkAuthentication().pipe(
+  return checkAuthentication(state.url).pipe(
     map((result) => {
       if (!result.authenticated) return result.redirect;
       return result.user.role === 'pendente'
@@ -45,11 +51,11 @@ export const authChildGuard: CanActivateChildFn = (_route, state) => {
   );
 };
 
-export const roleGuard: CanActivateFn = (route) => {
+export const roleGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
   const allowedRoles = route.data['roles'] as string[];
 
-  return checkAuthentication().pipe(
+  return checkAuthentication(state.url).pipe(
     map((result) => {
       if (!result.authenticated) return result.redirect;
       if (result.user.role === 'pendente') {
@@ -62,9 +68,9 @@ export const roleGuard: CanActivateFn = (route) => {
   );
 };
 
-export const pendingAuthGuard: CanActivateFn = () => {
+export const pendingAuthGuard: CanActivateFn = (_route, state) => {
   const router = inject(Router);
-  return checkAuthentication().pipe(
+  return checkAuthentication(state.url).pipe(
     map((result) => {
       if (!result.authenticated) return result.redirect;
       return result.user.role === 'pendente' ? true : router.createUrlTree(['/list']);

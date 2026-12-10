@@ -3,20 +3,23 @@
 namespace App\Domains\Agenda\Actions;
 
 use App\Domains\Agenda\AgendaDomain;
-use Illuminate\Support\Facades\Storage;
+use App\Domains\Agenda\Jobs\DeleteRespostaFiles;
 
 class DeleteAgenda
 {
     public function execute(int $id): void
     {
         $agenda = AgendaDomain::withRelations(['respostas'])->findOrFail($id);
-
-        foreach ($agenda->respostas as $resposta) {
-            if ($resposta->arquivo_path) {
-                Storage::disk('s3')->delete($resposta->arquivo_path);
-            }
-        }
+        $arquivos = $agenda->respostas
+            ->pluck('arquivo_path')
+            ->filter()
+            ->values()
+            ->all();
 
         AgendaDomain::delete($id);
+
+        if ($arquivos !== []) {
+            DeleteRespostaFiles::dispatch($arquivos);
+        }
     }
 }
