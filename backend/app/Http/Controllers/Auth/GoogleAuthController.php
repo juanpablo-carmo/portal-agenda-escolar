@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Auth\Http\Controllers;
+namespace App\Auth\Http\Controllers;
 
 use App\Payloads\Auth\GoogleLoginPayload;
 use App\Http\Controllers\Controller;
@@ -72,10 +72,10 @@ class GoogleAuthController extends Controller
 
         $configuredAdminEmail = Str::lower(trim((string) config('services.auth.admin_email')));
         $user = DB::transaction(function () use ($claims, $configuredAdminEmail): User {
-            $user = UserDomain::withRelations([])->where('google_id', $claims['sub'])->first();
+            $user = User::where('google_id', $claims['sub'])->first();
 
             if (! $user) {
-                $user = UserDomain::withRelations([])->where('email', $claims['email'])->first();
+                $user = User::where('email', $claims['email'])->first();
             }
 
             if (! $user) {

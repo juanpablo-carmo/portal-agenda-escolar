@@ -1,5 +1,5 @@
 <?php
-namespace App\Domains\Relatorio\Http\Controllers;
+namespace App\Relatorio\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Domains\Relatorio\Actions\SolicitarResumoDsa;
