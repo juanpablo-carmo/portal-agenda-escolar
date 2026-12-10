@@ -4,11 +4,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 use App\Domains\Agenda\Actions\ListPerfis;
-use App\Domains\Agenda\Http\Controllers\AgendaController;
-use App\Domains\Agenda\Http\Controllers\RespostaController;
-use App\Domains\Auth\Http\Controllers\GoogleAuthController;
-use App\Domains\Auth\Http\Controllers\PermissionController;
-use App\Domains\Relatorio\Http\Controllers\RelatorioController;
+use App\Http\Agenda\Controllers\AgendaController;
+use App\Http\Agenda\Controllers\RespostaController;
+use App\Http\Auth\Controllers\GoogleAuthController;
+use App\Http\Auth\Controllers\PermissionController;
+use App\Http\Relatorio\Controllers\RelatorioController;
 
 Route::get('/auth/config', [GoogleAuthController::class, 'config']);
 Route::post('/auth/google', [GoogleAuthController::class, 'login'])->middleware('throttle:10,1');

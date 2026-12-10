@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Agenda\Http\Controllers;
+namespace App\Agenda\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Domains\Agenda\Actions\CreateResposta;

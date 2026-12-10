@@ -11,10 +11,10 @@ class CreateResposta
 {
     public function execute(int $agendaId, StoreRespostaData $data): Resposta
     {
-        $agenda = AgendaDomain::withRelations([])->findOrFail($agendaId);
+        $agenda = Agenda::findOrFail($agendaId);
         $arquivoPath = $data->arquivo?->store('respostas', 's3');
 
-        return RespostaDomain::create([
+        return Resposta::create([
             'agenda_id' => $agenda->id,
             'aluno_nome' => $data->alunoNome,
             'comentario' => $data->comentario,
