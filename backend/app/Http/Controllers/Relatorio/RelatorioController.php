@@ -1,72 +1,47 @@
 <?php
-namespace App\Relatorio\Http\Controllers;
 
+namespace App\Http\Controllers\Relatorio;
+
+use App\Domains\Relatorio\RelatorioDomain;
 use App\Http\Controllers\Controller;
-use App\Domains\Relatorio\Actions\SolicitarResumoDsa;
-use App\Domains\Relatorio\Jobs\GerarResumoDsa;
-use App\Domains\Relatorio\RelatorioRepository;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class RelatorioController extends Controller
 {
-    public function __construct(private RelatorioRepository $relatorios) {}
-
-    public function solicitarResumoDsa(SolicitarResumoDsa $solicitarResumoDsa)
+    public function solicitarResumoDsa(): JsonResponse
     {
-        $id = $solicitarResumoDsa->execute();
-
         return response()->json([
             'mensagem' => 'Relatório solicitado com sucesso.',
-            'id' => $id,
+            'id' => RelatorioDomain::solicitarResumoDsa(),
         ], 202);
     }
 
-    public function listarResumosDsa()
+    public function listarResumosDsa(): JsonResponse
     {
-        $relatorios = array_map(
-            fn (array $relatorio) => collect($relatorio)->except('resultado')->all(),
-            $this->relatorios->listar(GerarResumoDsa::TIPO)
-        );
-
-        return response()->json($relatorios);
+        return response()->json(RelatorioDomain::listarResumosDsa());
     }
 
-    public function consultarResumoDsa(string $id)
+    public function consultarResumoDsa(string $id): JsonResponse
     {
-        $relatorio = $this->buscarResumoDsa($id);
+        $relatorio = RelatorioDomain::consultarResumoDsa($id);
 
-        if (!$relatorio) {
-            return response()->json([
-                'erro' => 'Relatório não encontrado.'
-            ], 404);
+        return $relatorio
+            ? response()->json($relatorio)
+            : response()->json(['erro' => 'Relatório não encontrado.'], 404);
+    }
+
+    public function baixarResumoDsa(string $id): JsonResponse|StreamedResponse
+    {
+        $caminho = RelatorioDomain::arquivoResumoDsa($id);
+
+        if (! $caminho) {
+            return response()->json(['erro' => 'Relatório não encontrado ou ainda não concluído.'], 404);
         }
 
-        return response()->json($relatorio);
-    }
-
-    public function baixarResumoDsa(string $id)
-    {
-        $relatorio = $this->buscarResumoDsa($id);
-
-        if (!$relatorio || $relatorio['status'] !== 'concluido') {
-            return response()->json([
-                'erro' => 'Relatório não encontrado ou ainda não concluído.'
-            ], 404);
-        }
-
-        return Storage::disk('s3')->download(
-            $relatorio['caminho'],
-            'resumo-dsa.txt',
-            ['Content-Type' => 'text/plain; charset=UTF-8']
-        );
-    }
-
-    private function buscarResumoDsa(string $id): ?array
-    {
-        $relatorio = $this->relatorios->buscar($id);
-
-        return ($relatorio && ($relatorio['tipo'] ?? null) === GerarResumoDsa::TIPO)
-            ? $relatorio
-            : null;
+        return Storage::disk('s3')->download($caminho, 'resumo-dsa.txt', [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+        ]);
     }
 }

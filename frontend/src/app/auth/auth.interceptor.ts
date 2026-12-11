@@ -7,17 +7,15 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
   const token = auth.token;
 
-  const authenticatedRequest = request.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
+  const authenticatedRequest =
+    token && !request.headers.has('Authorization')
+      ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+      : request;
 
   return next(authenticatedRequest).pipe(
     catchError((error: unknown) => {
-      if (
-        error instanceof HttpErrorResponse &&
-        error.status === 401 &&
-        token
-      ) {
-        //TODO - Tratar quando der erro 401 -> Redirecionar pro login
-        auth.clearSession();
+      if (error instanceof HttpErrorResponse && error.status === 401 && token) {
+        auth.handleUnauthorized();
       }
       return throwError(() => error);
     }),

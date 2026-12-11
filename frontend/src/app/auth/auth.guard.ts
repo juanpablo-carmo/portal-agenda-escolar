@@ -1,4 +1,5 @@
 import { inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CanActivateChildFn, CanActivateFn, Router, UrlTree } from '@angular/router';
 import { Observable, catchError, map, of } from 'rxjs';
 import { AuthService, AuthUser } from './auth.service';
@@ -20,10 +21,18 @@ function checkAuthentication(returnUrl: string): Observable<AuthCheck> {
 
   return auth.getCurrentUser().pipe(
     map((user): AuthCheck => ({ authenticated: true, user })),
-    catchError(() => of<AuthCheck>({
-      authenticated: false,
-      redirect: router.createUrlTree(['/login'], { queryParams: { returnUrl } }),
-    })),
+    catchError((error: unknown) => {
+      const cachedUser = auth.user;
+      if (!(error instanceof HttpErrorResponse && error.status === 401) && cachedUser) {
+        return of<AuthCheck>({ authenticated: true, user: cachedUser });
+      }
+
+      auth.handleUnauthorized();
+      return of<AuthCheck>({
+        authenticated: false,
+        redirect: router.createUrlTree(['/login'], { queryParams: { returnUrl } }),
+      });
+    }),
   );
 }
 

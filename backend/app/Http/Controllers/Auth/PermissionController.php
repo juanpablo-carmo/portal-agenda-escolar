@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Auth\Http\Controllers;
+namespace App\Http\Controllers\Auth;
 
-use App\Payloads\Auth\UpdateUserRolePayload;
-use App\Http\Controllers\Controller;
 use App\Domains\Auth\UserDomain;
+use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Payloads\Auth\UpdateUserRolePayload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -13,25 +13,15 @@ class PermissionController extends Controller
 {
     public function index(): JsonResponse
     {
-        $users = User::orderByRaw("CASE role WHEN 'pendente' THEN 0 ELSE 1 END")
-            ->orderBy('name')
-            ->get(['id', 'name', 'email', 'role', 'created_at']);
-
-        return response()->json($users);
+        return response()->json(UserDomain::listar());
     }
 
-    public function updateRole(Request $request): JsonResponse
+    public function updateRole(Request $request, User $user): JsonResponse
     {
-        $payload = new UpdateUserRolePayload([
-            'role' => $request->input('role'),
-            'user' => $request->user(),
-        ]);
+        $payload = new UpdateUserRolePayload($request->all());
 
-        $response = UserDomain::update($payload);
+        $atualizado = UserDomain::alterarPermissao($request->user(), $user, (string) $payload->role);
 
-        if ($response['message'] ?? false) {
-            return response()->json(['message' => $response['message']], 422);
-        }
-        return response()->json([$response]);
+        return response()->json($atualizado->only(['id', 'name', 'email', 'role', 'created_at']));
     }
 }

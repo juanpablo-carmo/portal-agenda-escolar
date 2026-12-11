@@ -1,27 +1,17 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-use App\Domains\Agenda\Actions\ListPerfis;
-use App\Http\Agenda\Controllers\AgendaController;
-use App\Http\Agenda\Controllers\RespostaController;
-use App\Http\Auth\Controllers\GoogleAuthController;
-use App\Http\Auth\Controllers\PermissionController;
-use App\Http\Relatorio\Controllers\RelatorioController;
+use App\Http\Controllers\Agenda\AgendaController;
+use App\Http\Controllers\Agenda\RespostaController;
+use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\Auth\PermissionController;
+use App\Http\Controllers\Relatorio\RelatorioController;
 
 Route::get('/auth/config', [GoogleAuthController::class, 'config']);
 Route::post('/auth/google', [GoogleAuthController::class, 'login'])->middleware('throttle:10,1');
 
 Route::middleware('jwt.auth')->group(function (): void {
-    Route::get('/user', function (Request $request) {
-        $user = $request->user();
-        return response()->json([
-            'id' => $user->id,
-            'name' => $user->name,
-            'email' => $user->email,
-        ]);
-    });
     Route::get('/auth/me', [GoogleAuthController::class, 'me']);
     Route::post('/auth/logout', [GoogleAuthController::class, 'logout']);
 
@@ -36,9 +26,7 @@ Route::middleware('jwt.auth')->group(function (): void {
     });
 
     Route::middleware('role:editor,administrador')->group(function (): void {
-        Route::get('/perfis', function (ListPerfis $listPerfis) {
-            return response()->json($listPerfis->execute());
-        });
+        Route::get('/perfis', [AgendaController::class, 'perfis']);
         Route::post('/agendas', [AgendaController::class, 'store']);
         Route::get('/agendas/{id}/respostas', [RespostaController::class, 'index']);
     });

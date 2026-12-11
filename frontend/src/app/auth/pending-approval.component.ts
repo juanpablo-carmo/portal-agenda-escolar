@@ -21,7 +21,7 @@ export class PendingApprovalComponent {
   public onVerificarAprovacao(): void {
     this.checking = true;
     this.error = '';
-    this.auth.getCurrentUser().subscribe({
+    this.auth.getCurrentUser(true).subscribe({
       next: (user) => {
         this.checking = false;
         if (user.role !== 'pendente') void this._router.navigateByUrl('/list');

@@ -1,27 +1,24 @@
 <?php
 
-namespace App\Agenda\Http\Controllers;
+namespace App\Http\Controllers\Agenda;
 
+use App\Domains\Agenda\RespostaDomain;
 use App\Http\Controllers\Controller;
-use App\Domains\Agenda\Actions\CreateResposta;
-use App\Domains\Agenda\Actions\ListRespostas;
-use Illuminate\Http\Request;
 use App\Payloads\Agenda\StoreRespostaPayload;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class RespostaController extends Controller
 {
-    public function index(int $id, ListRespostas $listRespostas)
+    public function index(int $id): JsonResponse
     {
-        return response()->json($listRespostas->execute($id));
+        return response()->json(RespostaDomain::listarDaAgenda($id));
     }
 
-    public function store(Request $request, int $id, CreateResposta $createResposta)
+    public function store(Request $request, int $id): JsonResponse
     {
         $payload = new StoreRespostaPayload($request->all());
 
-        return response()->json(
-            $createResposta->execute($id, $payload->toData()),
-            201
-        );
+        return response()->json(RespostaDomain::criar($id, $payload->toData()), 201);
     }
 }

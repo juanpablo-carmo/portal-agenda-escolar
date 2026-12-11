@@ -2,19 +2,15 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Database\Seeders\PerfilSeeder;
 
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-  public function run(): void
-{
-    $this->call([
-        PerfilSeeder::class,
-    ]);
-}
+    public function run(): void
+    {
+        $this->call(PerfilSeeder::class);
+    }
 }

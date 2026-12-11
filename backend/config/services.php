@@ -45,14 +45,5 @@ return [
         'admin_email' => env('AUTH_ADMIN_EMAIL'),
     ],
 
-    'dynamodb' => [
-        'endpoint' => env('DYNAMODB_ENDPOINT'),
-        'region' => env('DYNAMODB_REGION', env('AWS_DEFAULT_REGION', 'us-east-1')),
-        'key' => env('DYNAMODB_ACCESS_KEY_ID', env('AWS_ACCESS_KEY_ID', 'local')),
-        'secret' => env('DYNAMODB_SECRET_ACCESS_KEY', env('AWS_SECRET_ACCESS_KEY', 'local')),
-        'tables' => [
-            'relatorios' => env('DYNAMODB_TABLE_RELATORIOS', 'relatorios'),
-        ],
-    ],
 
 ];

@@ -1,38 +1,40 @@
 <?php
 
-namespace App\Agenda\Http\Controllers;
+namespace App\Http\Controllers\Agenda;
 
+use App\Domains\Agenda\AgendaDomain;
+use App\Domains\Agenda\PerfilQueryDomain;
 use App\Http\Controllers\Controller;
-use App\Domains\Agenda\Actions\CreateAgenda;
-use App\Domains\Agenda\Actions\DeleteAgenda;
-use App\Domains\Agenda\Actions\ListAgendas;
-use Illuminate\Http\Request;
 use App\Payloads\Agenda\StoreAgendaPayload;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class AgendaController extends Controller
 {
-    public function index(Request $request, ListAgendas $listAgendas)
+    public function index(Request $request): JsonResponse
     {
         return response()->json(
-            $listAgendas->execute(
-                $request->input('perfil_id'),
-                $request->has('perfil_id')
-            )
+            AgendaDomain::listar($request->input('perfil_id'), $request->has('perfil_id'))
         );
     }
 
-
-    public function store(Request $request, CreateAgenda $createAgenda)
+    public function store(Request $request): JsonResponse
     {
         $payload = new StoreAgendaPayload($request->all());
 
-        return response()->json($createAgenda->execute($payload->toData()), 201);
+        return response()->json(AgendaDomain::criar($payload->toData()), 201);
     }
 
-    public function destroy(int $id, DeleteAgenda $deleteAgenda)
+    public function destroy(int $id): Response
     {
-        $deleteAgenda->execute($id);
+        AgendaDomain::excluir($id);
+
         return response()->noContent();
     }
 
+    public function perfis(): JsonResponse
+    {
+        return response()->json(PerfilQueryDomain::listar());
+    }
 }

@@ -19,7 +19,7 @@ class Agenda extends Model
     protected function casts(): array
     {
         return [
-            'data_evento' => 'datetime',
+            'data_evento' => 'date:Y-m-d',
         ];
     }
 
