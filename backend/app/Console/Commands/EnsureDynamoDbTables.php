@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Domains\Relatorio\Models\Relatorio;
-use App\Domains\Relatorio\Models\RelatorioTotal;
+use App\Models\Relatorio\Relatorio;
+use App\Models\Relatorio\RelatorioTotal;
 use BaoPham\DynamoDb\DynamoDbModel;
 use Illuminate\Console\Command;
 

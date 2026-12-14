@@ -2,8 +2,9 @@
 
 namespace App\Domains\Agenda;
 
-use App\Domains\Agenda\Models\Resposta;
-use App\Domains\Agenda\Payloads\StoreRespostaData;
+use App\Models\Agenda\Agenda;
+use App\Models\Agenda\Resposta;
+use App\Payloads\Agenda\StoreRespostaPayload;
 use CasaPublicadoraBrasileira\PortalUtils\Domains\Domain;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -16,15 +17,15 @@ class RespostaDomain extends Domain
         return AgendaDomain::withRelations(['respostas'])->findOrFail($agendaId)->respostas;
     }
 
-    public static function criar(int $agendaId, StoreRespostaData $data): Resposta
+    public static function criar(int $agendaId, StoreRespostaPayload $payload): Resposta
     {
-        $agenda = AgendaDomain::withRelations([])->findOrFail($agendaId);
+        $agenda = Agenda::findOrFail($agendaId);
 
         return static::create([
             'agenda_id' => $agenda->id,
-            'aluno_nome' => $data->alunoNome,
-            'comentario' => $data->comentario,
-            'arquivo_path' => $data->arquivo?->store('respostas', 's3'),
+            'aluno_nome' => $payload->aluno_nome,
+            'comentario' => $payload->comentario,
+            'arquivo_path' => $payload->arquivo?->store('respostas', 's3'),
         ]);
     }
 }

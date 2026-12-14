@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Relatorio\Jobs;
+namespace App\Jobs;
 
 use App\Domains\Relatorio\RelatorioDomain;
 use Illuminate\Contracts\Queue\ShouldQueue;

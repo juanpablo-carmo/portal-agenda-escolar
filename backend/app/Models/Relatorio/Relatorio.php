@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Relatorio\Models;
+namespace App\Models\Relatorio;
 
 use BaoPham\DynamoDb\DynamoDbModel;
 

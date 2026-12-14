@@ -2,7 +2,6 @@
 
 namespace App\Payloads\Agenda;
 
-use App\Domains\Agenda\Payloads\StoreAgendaData;
 use CasaPublicadoraBrasileira\PortalUtils\Payloads\Payload as PortalPayload;
 
 class StoreAgendaPayload extends PortalPayload
@@ -26,16 +25,5 @@ class StoreAgendaPayload extends PortalPayload
             'data_evento' => 'required|date',
             'status' => 'required|string',
         ];
-    }
-
-    public function toData(): StoreAgendaData
-    {
-        return new StoreAgendaData(
-            perfilId: (int) $this->perfil_id,
-            titulo: (string) $this->titulo,
-            descricao: $this->descricao,
-            dataEvento: (string) $this->data_evento,
-            status: (string) $this->status,
-        );
     }
 }

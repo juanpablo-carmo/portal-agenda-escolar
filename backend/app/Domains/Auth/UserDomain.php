@@ -15,7 +15,7 @@ class UserDomain extends Domain
 
     public static function listar(): Collection
     {
-        return static::withRelations([])
+        return static::$model::query()
             ->orderByRaw('CASE role WHEN ? THEN 0 ELSE 1 END', [User::ROLE_PENDING])
             ->orderBy('name')
             ->get(['id', 'name', 'email', 'role', 'created_at']);
@@ -32,7 +32,7 @@ class UserDomain extends Domain
         if (
             $alvo->role === User::ROLE_ADMIN
             && $role !== User::ROLE_ADMIN
-            && static::withRelations([])->where('role', User::ROLE_ADMIN)->count() <= 1
+            && static::$model::query()->where('role', User::ROLE_ADMIN)->count() <= 1
         ) {
             throw ValidationException::withMessages([
                 'role' => 'O sistema precisa manter pelo menos um administrador.',
@@ -45,8 +45,8 @@ class UserDomain extends Domain
     public static function sincronizarGoogle(array $claims): User
     {
         return DB::transaction(function () use ($claims): User {
-            $user = static::withRelations([])->where('google_id', $claims['sub'])->first()
-                ?? static::withRelations([])->where('email', $claims['email'])->first();
+            $user = static::$model::query()->where('google_id', $claims['sub'])->first()
+                ?? static::$model::query()->where('email', $claims['email'])->first();
 
             if (! $user) {
                 $user = static::create([

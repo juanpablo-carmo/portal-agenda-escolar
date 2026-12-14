@@ -2,7 +2,7 @@
 
 namespace App\Domains\Agenda;
 
-use App\Domains\Agenda\Models\Perfil;
+use App\Models\Agenda\Perfil;
 use CasaPublicadoraBrasileira\PortalUtils\Domains\QueryDomain;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -12,6 +12,6 @@ class PerfilQueryDomain extends QueryDomain
 
     public static function listar(): Collection
     {
-        return static::withRelations([])->orderBy('nome')->get();
+        return static::$model::query()->orderBy('nome')->get();
     }
 }

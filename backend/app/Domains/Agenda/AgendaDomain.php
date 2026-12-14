@@ -2,9 +2,9 @@
 
 namespace App\Domains\Agenda;
 
-use App\Domains\Agenda\Jobs\DeleteRespostaFiles;
-use App\Domains\Agenda\Models\Agenda;
-use App\Domains\Agenda\Payloads\StoreAgendaData;
+use App\Jobs\DeleteRespostaFiles;
+use App\Models\Agenda\Agenda;
+use App\Payloads\Agenda\StoreAgendaPayload;
 use CasaPublicadoraBrasileira\PortalUtils\Domains\Domain;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -14,14 +14,14 @@ class AgendaDomain extends Domain
 
     public static function listar(mixed $perfilId = null, bool $filtrarPorPerfil = false): Collection
     {
-        return static::withRelations([])
+        return static::$model::query()
             ->when($filtrarPorPerfil, fn ($query) => $query->where('perfil_id', $perfilId))
             ->get();
     }
 
-    public static function criar(StoreAgendaData $data): Agenda
+    public static function criar(StoreAgendaPayload $payload): Agenda
     {
-        return static::create($data->toArray());
+        return static::create($payload->toArray());
     }
 
     public static function excluir(int $id): void

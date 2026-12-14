@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Agenda\Jobs;
+namespace App\Jobs;
 
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;

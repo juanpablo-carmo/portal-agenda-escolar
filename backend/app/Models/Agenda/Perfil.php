@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Agenda\Models;
+namespace App\Models\Agenda;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;

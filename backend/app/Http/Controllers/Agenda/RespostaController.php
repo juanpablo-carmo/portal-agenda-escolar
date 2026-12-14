@@ -19,6 +19,6 @@ class RespostaController extends Controller
     {
         $payload = new StoreRespostaPayload($request->all());
 
-        return response()->json(RespostaDomain::criar($id, $payload->toData()), 201);
+        return response()->json(RespostaDomain::criar($id, $payload), 201);
     }
 }

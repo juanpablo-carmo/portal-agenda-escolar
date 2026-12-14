@@ -23,7 +23,7 @@ class AgendaController extends Controller
     {
         $payload = new StoreAgendaPayload($request->all());
 
-        return response()->json(AgendaDomain::criar($payload->toData()), 201);
+        return response()->json(AgendaDomain::criar($payload), 201);
     }
 
     public function destroy(int $id): Response

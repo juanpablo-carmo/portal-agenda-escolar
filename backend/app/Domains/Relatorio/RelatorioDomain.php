@@ -3,9 +3,9 @@
 namespace App\Domains\Relatorio;
 
 use App\Domains\Agenda\AgendaDomain;
-use App\Domains\Relatorio\Jobs\GerarResumoDsa;
-use App\Domains\Relatorio\Models\Relatorio;
-use App\Domains\Relatorio\Models\RelatorioTotal;
+use App\Jobs\GerarResumoDsa;
+use App\Models\Relatorio\Relatorio;
+use App\Models\Relatorio\RelatorioTotal;
 use BaoPham\DynamoDb\RawDynamoDbQuery;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;

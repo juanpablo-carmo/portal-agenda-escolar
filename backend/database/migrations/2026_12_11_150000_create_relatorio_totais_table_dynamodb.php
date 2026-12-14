@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\Relatorio\Models\RelatorioTotal;
+use App\Models\Relatorio\RelatorioTotal;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Artisan;
 
