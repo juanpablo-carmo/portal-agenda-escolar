@@ -45,4 +45,5 @@ return [
         'admin_email' => env('AUTH_ADMIN_EMAIL'),
     ],
 
+
 ];

@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Perfil;
+use App\Models\Agenda\Perfil;
 use Illuminate\Database\Seeder;
 
 class PerfilSeeder extends Seeder

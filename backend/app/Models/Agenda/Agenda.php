@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Agenda;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Agenda extends Model
 {
@@ -18,7 +19,7 @@ class Agenda extends Model
     protected function casts(): array
     {
         return [
-            'data_evento' => 'datetime',
+            'data_evento' => 'date:Y-m-d',
         ];
     }
 
@@ -27,9 +28,8 @@ class Agenda extends Model
         return $this->belongsTo(Perfil::class);
     }
 
-    public function respostas(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function respostas(): HasMany
     {
-    return $this->hasMany(Resposta::class);
+        return $this->hasMany(Resposta::class);
     }
-
 }
